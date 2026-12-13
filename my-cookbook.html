@@ -16,6 +16,7 @@
   <div id="site-header"></div>
   <main>
     <h1>📖 My Cookbook</h1>
+    <p class="muted">Your personal cookbook: recipes you uploaded, recipes you saved, and your own MiMO versions.</p>
     <p id="status" class="skeleton">Loading your cookbook…</p>
     <div id="login-needed" class="panel center hidden">
       <h2>Your recipes, all in one place</h2>
@@ -25,8 +26,8 @@
     <div id="book" class="hidden">
       <div class="chips" id="filters" style="margin:1rem 0">
         <button class="chip active" data-f="all">All</button>
-        <button class="chip" data-f="created">I added</button>
-        <button class="chip" data-f="saved">Saved</button>
+        <button class="chip" data-f="created">My recipes</button>
+        <button class="chip" data-f="saved">Saved recipes</button>
         <button class="chip" data-f="mimo">My MiMOs</button>
       </div>
       <div class="grid" id="list"></div>
@@ -35,7 +36,7 @@
   <div id="site-footer"></div>
   <script type="module" src="assets/js/layout.js"></script>
   <script type="module">
-    import { db, authReady, collection, query, where, getDocs } from './assets/js/firebase.js';
+    import { db, authReady, collection, query, where, getDocs, doc, getDoc } from './assets/js/firebase.js';
     import { recipeCard, createdMs } from './assets/js/utils.js';
     const $ = id => document.getElementById(id);
     const user = await authReady();
@@ -53,9 +54,19 @@
         run(query(col, where('userId', '==', user.uid)), 'created'),
         run(query(col, where('savedBy', 'array-contains', user.uid)), 'saved'),
       ]);
+      // Saved recipes: the live site stores saves in user_saves/{uid}_{recipeId}
+      try {
+        const saves = await getDocs(query(collection(db, 'user_saves'), where('userId', '==', user.uid)));
+        await Promise.all(saves.docs.map(async s => {
+          const rid = s.data().recipeId; if (!rid) return;
+          const existing = byId.get(rid);
+          if (existing) { existing.kinds.add('saved'); return; }
+          try { const d = await getDoc(doc(db, 'recipes', rid)); if (d.exists()) byId.set(rid, { id: rid, ...d.data(), kinds: new Set(['saved']) }); } catch (e) { console.warn(e); }
+        }));
+      } catch (e) { console.warn('Could not load saved recipes', e); }
       const all = [...byId.values()].map(r => { if (r.mimoFrom || r.isMimo) r.kinds.add('mimo'); return r; }).sort((a, b) => createdMs(b) - createdMs(a));
       $('book').classList.remove('hidden');
-      const EMPTY = { all: 'Nothing here yet. Save a recipe you like, or add one of your own.', created: "You haven't added any recipes yet.", saved: 'Tap 🤍 Save on any recipe to keep it here.', mimo: "Tap 🔀 MiMO on any recipe to make your own version." };
+      const EMPTY = { all: 'Nothing here yet. Save a recipe you like, or add one of your own.', created: "You haven't uploaded any recipes yet.", saved: 'Tap 🤍 Save on any recipe to keep it here.', mimo: "Tap 🔀 MiMO on any recipe to get your own copy, change it, and save it here." };
       const render = f => {
         const list = f === 'all' ? all : all.filter(r => r.kinds.has(f));
         $('list').innerHTML = list.map(recipeCard).join('') || '<div class="panel center"><p>' + EMPTY[f] + '</p><a class="btn" href="categories.html">Browse recipes</a> <a class="btn btn-secondary" href="submit-recipe.html">Add a recipe</a></div>';

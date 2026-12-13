@@ -24,7 +24,10 @@
           <option value="new">Newest</option><option value="liked">Most liked</option><option value="quick">Quickest</option><option value="az">A–Z</option>
         </select>
       </form>
-      <div class="chips" id="tags"></div>
+      <div class="filter-row"><span class="flabel">Diet:</span><span class="chips" id="diet-filters"></span></div>
+      <div class="filter-row"><span class="flabel">Meal:</span><span class="chips" id="meal-filters"></span></div>
+      <div class="filter-row"><span class="flabel">Time:</span><span class="chips" id="time-filters"></span></div>
+      <div class="filter-row"><span class="flabel">Tags:</span><span class="chips" id="tags"></span></div>
     </div>
     <p class="result-count" id="count">Loading recipes…</p>
     <div class="grid" id="results"></div>
@@ -35,7 +38,19 @@
     import { db, collection, getDocs } from './assets/js/firebase.js';
     import { recipeCard, isPublic, createdMs, recipeTags, searchText, recipeMinutes, tagKey, esc } from './assets/js/utils.js';
     const params = new URLSearchParams(location.search);
-    const state = { q: params.get('q') || '', tag: params.get('tag') ? tagKey(params.get('tag')) : (params.get('cat') ? tagKey(params.get('cat')) : ''), sort: 'new' };
+    const state = { q: params.get('q') || '', tag: params.get('tag') ? tagKey(params.get('tag')) : (params.get('cat') ? tagKey(params.get('cat')) : ''), sort: 'new', diet: 'all', meal: 'all', time: 'all' };
+    // Same filter groups as the live site
+    const GROUPS = {
+      diet: [['all', 'All'], ['keto', '🥑 Keto'], ['carnivore', '🥩 Carnivore'], ['vegetarian', '🥬 Vegetarian'], ['gluten free', '🌾 Gluten Free']],
+      meal: [['all', 'All'], ['breakfast', '🍳 Breakfast'], ['lunch', '🥪 Lunch'], ['dinner', '🍲 Dinner'], ['snack', '🍿 Snack'], ['dessert', '🍰 Dessert']],
+      time: [['all', 'All'], ['quick', '⚡ Quick (<30m)'], ['medium', '⏱️ Medium'], ['long', '🐢 Long']],
+    };
+    function inGroup(r, group, v) {
+      if (v === 'all') return true;
+      if (group === 'time') { const m = r._min; if (!m) return false; return v === 'quick' ? m < 30 : v === 'medium' ? m >= 30 && m <= 60 : m > 60; }
+      if (r._tags.some(t => t.key === v || t.key === v + 's')) return true;
+      return group === 'diet' && r._text.includes(v);
+    }
     const $ = id => document.getElementById(id);
     $('search').value = state.q;
     let recipes = [];
@@ -62,17 +77,20 @@
       let list = recipes.filter(r => words.every(w => r._text.includes(w)));
       if (state.tag === '__quick') list = list.filter(r => r._min && r._min <= 30);
       else if (state.tag) list = list.filter(r => r._tags.some(t => t.key === state.tag));
+      for (const g of ['diet', 'meal', 'time']) list = list.filter(r => inGroup(r, g, state[g]));
       const sorters = { new: (a, b) => b._t - a._t, liked: (a, b) => (b.upvotes | 0) - (a.upvotes | 0), quick: (a, b) => (a._min || 1e9) - (b._min || 1e9), az: (a, b) => String(a.title).localeCompare(String(b.title)) };
       list.sort(sorters[state.sort]);
       $('count').textContent = list.length + (list.length === 1 ? ' recipe' : ' recipes') + (state.q ? ' matching “' + state.q + '”' : '');
       $('results').innerHTML = list.map(recipeCard).join('') || '<div class="panel center"><p>No recipes match that yet.</p><a class="btn" href="submit-recipe.html">Add one</a></div>';
       renderTags();
+      for (const g of ['diet', 'meal', 'time']) $(g + '-filters').innerHTML = GROUPS[g].map(([v, l]) => '<button class="chip' + (state[g] === v ? ' active' : '') + '" data-g="' + g + '" data-v="' + v + '">' + l + '</button>').join('');
       const u = new URLSearchParams(); if (state.q) u.set('q', state.q); if (state.tag) u.set('tag', state.tag);
       history.replaceState(null, '', 'categories.html' + (u.toString() ? '?' + u : ''));
     }
     $('search').addEventListener('input', e => { state.q = e.target.value.trim(); render(); });
     $('search-form').addEventListener('submit', e => { e.preventDefault(); state.q = $('search').value.trim(); render(); });
     $('sort').addEventListener('change', e => { state.sort = e.target.value; render(); });
+    document.querySelector('.filters').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; state[b.dataset.g] = b.dataset.v; render(); });
     $('tags').addEventListener('click', e => { const b = e.target.closest('[data-tag]'); if (!b) return; state.tag = b.dataset.tag; render(); });
     if (recipes.length) render();
   </script>

@@ -6,6 +6,7 @@ const LINKS = [
   ['categories.html', 'Recipes', 'recipes'],
   ['submit-recipe.html', 'Add a Recipe', 'add'],
   ['my-cookbook.html', 'My Cookbook', 'cookbook'],
+  ['keto.html', 'Diets', 'diets'],
 ];
 const current = document.body.dataset.page || '';
 
@@ -22,7 +23,7 @@ function header() {
 function footer() {
   return '<div class="cc-footer"><div class="cc-footer-inner">' +
     '<span>© ' + new Date().getFullYear() + ' CrowdSourced Cooking · made by cooks, for cooks</span>' +
-    '<span class="cc-footer-links"><a href="about.html">About</a><a href="keto.html">Diet guides</a><a href="blog.html">Blog</a><a href="privacy.html">Privacy</a></span>' +
+    '<span class="cc-footer-links"><a href="about.html">About</a><a href="keto.html">Diet guides</a><a href="keto-calculator.html">Keto calculator</a><a href="carb-guide.html">Carb guide</a><a href="blog.html">Blog</a><a href="privacy.html">Privacy</a></span>' +
     '</div></div>';
 }
 

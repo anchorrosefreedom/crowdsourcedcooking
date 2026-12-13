@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CrowdSourced Cooking - Real recipes from real home cooks</title>
+  <title>CrowdSourced Cooking - Cook Together, Eat Better</title>
   <meta name="description" content="CrowdSourced Cooking: real recipes from real home cooks. Share, save and improve recipes together.">
   <meta name="theme-color" content="#E76F51">
   <meta property="og:title" content="CrowdSourced Cooking - Real recipes from real home cooks">
@@ -17,25 +17,33 @@
   <div id="site-header"></div>
   <main>
     <section class="hero">
-      <h1>Real recipes from real home cooks</h1>
-      <p>Find something to cook tonight, save your favorites, and share the recipes your family loves.</p>
+      <h1>Cook Together, Eat Better</h1>
+      <p>Join our community of home cooks sharing recipes, tips, and kitchen secrets. From comfort food to healthy keto meals, everyone's welcome.</p>
       <form class="searchbar" action="categories.html" role="search">
         <input type="search" name="q" placeholder="Search recipes or ingredients, e.g. chicken" aria-label="Search recipes">
         <button class="btn" type="submit">Search</button>
       </form>
       <div class="hero-actions">
+        <a class="btn" href="submit-recipe.html">📤 Upload a recipe</a>
+        <a class="btn btn-secondary" href="my-cookbook.html">📖 My Cookbook</a>
         <a class="btn btn-secondary" href="categories.html">Browse all recipes</a>
-        <a class="btn btn-secondary" href="submit-recipe.html">＋ Add your recipe</a>
       </div>
     </section>
     <div class="chips" id="popular-tags" style="justify-content:center"></div>
     <div class="section-head"><h2>Latest recipes</h2><a href="categories.html">See all →</a></div>
     <div class="grid" id="latest"><p class="skeleton">Loading recipes…</p></div>
     <div class="section-head"><h2>How it works</h2></div>
+    <div class="grid pillars">
+      <div class="panel"><h3>📤 1. Upload your recipes</h3><p class="muted">Share your family favorites. Paste a recipe or type it in, and it's saved to your cookbook.</p><a href="submit-recipe.html">Upload a recipe →</a></div>
+      <div class="panel"><h3>📖 2. Keep your cookbook</h3><p class="muted">My Cookbook holds the recipes you uploaded, the ones you saved for later, and your own versions, all in one place.</p><a href="my-cookbook.html">Open My Cookbook →</a></div>
+      <div class="panel"><h3>🔀 3. MiMO: Make It My Own</h3><p class="muted">Found a recipe you like? Tap MiMO to get your own copy, change anything you want, and save it to your cookbook with credit to the original.</p><a href="categories.html">Find a recipe to MiMO →</a></div>
+    </div>
+    <div class="section-head"><h2>Why join us?</h2></div>
     <div class="grid">
-      <div class="panel"><h3>📋 Paste a recipe</h3><p class="muted">Paste any recipe and we split it into ingredients and steps for you.</p></div>
-      <div class="panel"><h3>📖 Save to your cookbook</h3><p class="muted">Keep the recipes you love in one place.</p></div>
-      <div class="panel"><h3>🔀 Make it your own</h3><p class="muted">Tweak any recipe with MiMO and keep your version.</p></div>
+      <div class="panel"><h3>📝 Share Your Recipes</h3><p class="muted">Submit your family favorites.</p></div>
+      <div class="panel"><h3>🔀 Make It My Own</h3><p class="muted">Tweak recipes to your taste.</p></div>
+      <div class="panel"><h3>👍 Vote &amp; Improve</h3><p class="muted">Upvote what you love.</p></div>
+      <div class="panel"><h3>💬 Join the Community</h3><p class="muted">Connect with fellow cooks.</p></div>
     </div>
   </main>
   <div id="site-footer"></div>

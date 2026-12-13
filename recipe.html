@@ -21,7 +21,7 @@
   <div id="site-footer"></div>
   <script type="module" src="assets/js/layout.js"></script>
   <script type="module">
-    import { db, auth, authReady, doc, getDoc, updateDoc, increment, arrayUnion, arrayRemove } from './assets/js/firebase.js';
+    import { db, auth, authReady, doc, getDoc, setDoc, deleteDoc, updateDoc, increment, collection, query, where, getDocs, arrayRemove } from './assets/js/firebase.js';
     import { esc, safeUrl, toList, recipeTags, recipeMinutes, fmtMinutes, servingsOf, authorOf, imageOf, emojiOf } from './assets/js/utils.js';
 
     const box = document.getElementById('recipe');
@@ -69,7 +69,8 @@
       const fact = (v, l) => v ? '<div class="fact"><b>' + v + '</b><span>' + l + '</span></div>' : '';
       box.innerHTML =
         '<article class="panel">' +
-        (r.isMimo ? '<p class="notice warn">This is a private MiMO copy' + (r.mimoFrom ? ' of <a href="recipe.html?id=' + encodeURIComponent(r.mimoFrom) + '">the original recipe</a>' : '') + '. Only people with this link can see it.</p>' : '') +
+        '<div id="mimo-lineage"></div>' +
+        (r.isMimo ? '<p class="notice warn">This is your private MiMO copy. Only people with this link can see it until you make it public.</p>' : '') +
         '<div class="recipe-head"><div>' +
           '<h1>' + esc(r.title || 'Untitled recipe') + '</h1>' +
           '<p class="byline">by ' + esc(authorOf(r)) + ((r.upvotes | 0) ? ' · 👍 <span id="likes">' + (r.upvotes | 0) + '</span>' : ' · 👍 <span id="likes">0</span>') + '</p>' +
@@ -79,9 +80,9 @@
           '</div>' +
           (tags.length ? '<div class="chips">' + tags.map(t => '<a class="chip chip-sm" href="categories.html?tag=' + encodeURIComponent(t.key) + '">' + esc(t.label) + '</a>').join('') + '</div>' : '') +
           '<div class="recipe-actions">' +
-            '<button class="btn" id="save-btn">🤍 Save</button>' +
+            '<button class="btn" id="save-btn">🤍 Save to Cookbook</button>' +
             '<button class="btn btn-secondary" id="like-btn">👍 Like</button>' +
-            '<a class="btn btn-secondary" href="submit-recipe.html?mimo=' + encodeURIComponent(r.id) + '" title="Make it My Own: copy this recipe and tweak it">🔀 MiMO</a>' +
+            '<a class="btn btn-secondary" href="submit-recipe.html?mimo=' + encodeURIComponent(r.id) + '" title="Make it My Own: get your own copy, change it, and save it to your cookbook">🔀 MiMO: Make it My Own</a>' +
             '<button class="btn btn-secondary" id="share-btn">🔗 Share</button>' +
             '<button class="btn btn-secondary" onclick="print()">🖨 Print</button>' +
             '<a class="btn btn-ghost hidden" id="edit-btn" href="submit-recipe.html?edit=' + encodeURIComponent(r.id) + '">✏️ Edit</a>' +
@@ -94,6 +95,7 @@
           '<section><h2>Steps</h2>' + (steps.length ? '<ol class="steps">' + steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol><p class="muted no-print" style="font-size:.85rem">Tip: tap a step to check it off as you cook.</p>' : '<p class="muted">No steps listed.</p>') + '</section>' +
         '</div>' +
         ((src || tech) ? '<p class="source">' + (src ? 'Original recipe: <a href="' + esc(src) + '" target="_blank" rel="noopener nofollow">' + esc(src) + '</a><br>' : '') + (tech ? 'Technique: <a href="' + esc(tech) + '" target="_blank" rel="noopener nofollow">' + esc(tech) + '</a>' : '') + '</p>' : '') +
+        '<div id="mimo-forks"></div>' +
         '</article>';
 
       let serv = baseServ;
@@ -116,6 +118,27 @@
       const s = document.createElement('script'); s.type = 'application/ld+json'; s.textContent = JSON.stringify(ld); document.head.appendChild(s);
 
       wireActions();
+      showLineage();
+    }
+
+    // MiMO credit: link back to the original recipe, and list public versions others made from this one.
+    async function showLineage() {
+      const lin = document.getElementById('mimo-lineage');
+      if (r.mimoFrom && lin) {
+        let title = 'the original recipe', author = '';
+        try {
+          const o = await getDoc(doc(db, 'recipes', r.mimoFrom));
+          if (o.exists()) { title = o.data().title || title; author = authorOf(o.data()); }
+        } catch (e) { console.warn(e); }
+        lin.innerHTML = '<div class="mimo-lineage"><span class="lbl">🔀 MiMO\'d from:</span> <a href="recipe.html?id=' + encodeURIComponent(r.mimoFrom) + '">' + esc(title) + '</a>' + (author ? ' <span class="muted">by ' + esc(author) + '</span>' : '') + '</div>';
+      }
+      try {
+        const snap = await getDocs(query(collection(db, 'recipes'), where('mimoFrom', '==', r.id)));
+        const forks = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(f => f.isMimo !== true);
+        const el = document.getElementById('mimo-forks');
+        if (forks.length && el) el.innerHTML = '<div class="mimo-lineage forks"><span class="lbl">🔀 MiMO versions of this recipe:</span> ' +
+          forks.map(f => '<a href="recipe.html?id=' + encodeURIComponent(f.id) + '">' + esc(f.title || 'Untitled') + '</a> <span class="muted">by ' + esc(authorOf(f)) + '</span>').join(' · ') + '</div>';
+      } catch (e) { console.warn('Could not load MiMO versions', e); }
     }
 
     function msg(t) { const m = document.getElementById('action-msg'); m.innerHTML = t; m.classList.remove('hidden'); }
@@ -128,8 +151,11 @@
     async function wireActions() {
       const user = await authReady();
       const saveBtn = document.getElementById('save-btn');
-      const isSaved = () => user && (r.savedBy || []).includes(user.uid);
-      const drawSave = () => saveBtn.textContent = isSaved() ? '❤️ Saved' : '🤍 Save';
+      let savedInUserSaves = false;
+      const saveRef = u => doc(db, 'user_saves', u.uid + '_' + r.id);
+      if (user) { try { savedInUserSaves = (await getDoc(saveRef(user))).exists(); } catch (e) { console.warn('Could not check saved state', e); } }
+      const isSaved = () => !!user && (savedInUserSaves || (r.savedBy || []).includes(user.uid));
+      const drawSave = () => saveBtn.textContent = isSaved() ? '❤️ Saved in Cookbook' : '🤍 Save to Cookbook';
       drawSave();
       const owner = user && (r.authorId === user.uid || r.userId === user.uid);
       if (owner) document.getElementById('edit-btn').classList.remove('hidden');
@@ -139,8 +165,12 @@
         const u = await needLogin('save recipes to your cookbook'); if (!u) return;
         const saving = !isSaved();
         try {
-          await updateDoc(doc(db, 'recipes', r.id), { savedBy: saving ? arrayUnion(u.uid) : arrayRemove(u.uid) });
-          r.savedBy = saving ? [...(r.savedBy || []), u.uid] : (r.savedBy || []).filter(x => x !== u.uid);
+          if (saving) await setDoc(saveRef(u), { userId: u.uid, recipeId: r.id, savedAt: new Date().toISOString() });
+          else {
+            await deleteDoc(saveRef(u)).catch(() => {});
+            if ((r.savedBy || []).includes(u.uid)) { await updateDoc(doc(db, 'recipes', r.id), { savedBy: arrayRemove(u.uid) }).catch(() => {}); r.savedBy = r.savedBy.filter(x => x !== u.uid); }
+          }
+          savedInUserSaves = saving;
           drawSave(); msg(saving ? 'Saved to <a href="my-cookbook.html">My Cookbook</a>.' : 'Removed from your cookbook.');
         } catch (e) { console.error(e); msg('Sorry, that could not be saved right now.'); }
       };

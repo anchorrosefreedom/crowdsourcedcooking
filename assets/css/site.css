@@ -154,3 +154,13 @@ textarea { resize: vertical; min-height: 6rem; }
 .skeleton { color: var(--muted); padding: 2rem; text-align: center; }
 .prose { max-width: 760px; }
 .prose h2 { margin-top: 1.8rem; }
+
+/* Purpose pillars + MiMO credit */
+.pillars .panel { display: flex; flex-direction: column; }
+.pillars .panel p { flex: 1; }
+.pillars .panel a { font-weight: 600; text-decoration: none; }
+.mimo-lineage { background: #fff8e6; border-left: 4px solid #e9b949; border-radius: 10px; padding: .8rem 1rem; margin: 0 0 1rem; }
+.mimo-lineage.forks { background: #f0fdf9; border-color: var(--secondary); margin-top: 1.5rem; }
+.mimo-lineage .lbl { font-weight: 700; color: var(--dark); margin-right: .3rem; }
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .6rem; }
+.filter-row .flabel { font-weight: 600; color: var(--dark); min-width: 3.2rem; font-size: .9rem; }

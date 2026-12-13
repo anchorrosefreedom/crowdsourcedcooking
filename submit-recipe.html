@@ -26,6 +26,11 @@
 
     <div id="editor" class="hidden">
       <div id="mimo-note" class="notice warn hidden">You're making your own copy (a MiMO) of this recipe. The original stays as it is, and your copy is private until you make it public.</div>
+      <section id="import-box" class="panel" style="margin-bottom:1rem">
+        <label for="importUrl" style="margin-top:0">Import from a recipe website <span class="hint">(optional): paste the link and we'll fill in the recipe for you</span></label>
+        <div class="searchbar" style="margin:0;max-width:none"><input type="url" id="importUrl" placeholder="https://example.com/my-favorite-recipe"><button class="btn btn-secondary" type="button" id="import-btn">Import</button></div>
+        <p class="hint" id="import-status" aria-live="polite"></p>
+      </section>
       <div class="mode-tabs" role="tablist">
         <button class="chip active" id="tab-paste" role="tab">📋 Paste a recipe</button>
         <button class="chip" id="tab-form" role="tab">✍️ Type it in</button>
@@ -52,14 +57,18 @@
           <div><label for="prepTime">Prep (min)</label><input type="number" id="prepTime" min="0" max="2000" inputmode="numeric" placeholder="10"></div>
           <div><label for="cookTime">Cook (min)</label><input type="number" id="cookTime" min="0" max="2000" inputmode="numeric" placeholder="25"></div>
         </div>
+        <label for="category">Category</label>
+        <select id="category"><option value="">Choose a category…</option><option>Main Dishes</option><option>Meats</option><option>Side Dishes</option><option>Breakfasts</option><option>Breads</option><option>Desserts</option><option>Drinks</option></select>
         <label for="tags">Tags <span class="hint">: comma separated, or tap a suggestion</span></label>
         <input type="text" id="tags" placeholder="Keto, Chicken, Dinner">
         <div class="chips" id="tag-suggest" style="margin-top:.5rem"></div>
         <label for="photo">Photo <span class="hint">(optional)</span></label>
         <input type="file" id="photo" accept="image/*">
         <input type="url" id="imageUrl" placeholder="…or paste an image link (https://…)" style="margin-top:.5rem">
-        <label for="sourceUrl">Where's it from? <span class="hint">(optional link to the original)</span></label>
+        <label for="sourceUrl">Where's it from? <span class="hint">(optional link to the original recipe)</span></label>
         <input type="url" id="sourceUrl" placeholder="https://">
+        <label for="techniqueSourceLink">Technique resource <span class="hint">(optional link)</span></label>
+        <input type="url" id="techniqueSourceLink" placeholder="https://">
         <p class="notice error hidden" id="form-error"></p>
         <div class="form-actions">
           <button class="btn" type="submit" id="save-btn">Save recipe</button>
@@ -110,6 +119,10 @@
       $('tags').value = (r.tagsText ?? recipeTags(r).map(x => x.label).join(', '));
       $('imageUrl').value = safeUrl(r.imageUrl) || (safeUrl(r.image).startsWith('http') ? r.image : '');
       $('sourceUrl').value = r.sourceUrl || r.recipeSourceLink || '';
+      $('techniqueSourceLink').value = r.techniqueSourceLink || '';
+      const cat = r.category || '';
+      if (cat && ![...$('category').options].some(o => o.value === cat)) $('category').add(new Option(cat, cat));
+      $('category').value = cat;
       counts();
     }
 
@@ -133,6 +146,24 @@
       $('tags').value = cur.join(', ');
     };
 
+    $('import-btn').onclick = async () => {
+      const url = $('importUrl').value.trim();
+      const st = $('import-status');
+      if (!/^https?:\/\//i.test(url)) { st.textContent = 'Please paste a full link starting with https://'; return; }
+      st.textContent = 'Importing…'; $('import-btn').disabled = true;
+      try {
+        const res = await fetch('https://us-central1-crowdsourcedcooking.cloudfunctions.net/importRecipe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+        const d = await res.json();
+        if (d.error) throw new Error(d.error);
+        const r = d.recipe && d.recipe.title ? d.recipe : (d.title ? d : null);
+        if (!r) { st.textContent = 'No recipe found at that link. Try pasting the recipe text instead.'; return; }
+        fill({ ...r, sourceUrl: r.sourceUrl || url });
+        st.textContent = 'Imported! Check the recipe below, then save.';
+        showForm();
+      } catch (e) { console.error(e); st.textContent = 'Could not import that link. Try pasting the recipe text instead.'; }
+      finally { $('import-btn').disabled = false; }
+    };
+
     let original = null;
     if (user && (mimoId || editId)) {
       try {
@@ -144,7 +175,13 @@
             original = null;
           } else {
             fill(original); showForm();
-            if (mimoId) { $('page-title').textContent = '🔀 MiMO: make it your own'; $('mimo-note').classList.remove('hidden'); }
+            if (mimoId) {
+              $('page-title').textContent = '🔀 MiMO: Make It My Own';
+              $('mimo-note').innerHTML = 'You\'re making your own copy of <a href="recipe.html?id=' + encodeURIComponent(original.id) + '">' + esc(original.title || 'this recipe') + '</a>. Change anything you like. When you save, your version goes into <a href="my-cookbook.html">My Cookbook</a> with a credit link back to the original. The original stays as it is.';
+              $('mimo-note').classList.remove('hidden');
+              $('save-btn').textContent = 'Save to My Cookbook';
+              $('import-box').classList.add('hidden');
+            }
             else { $('page-title').textContent = 'Edit recipe'; $('save-btn').textContent = 'Save changes'; }
           }
         }
@@ -193,6 +230,9 @@
           servings: num('servings'), prepTime: num('prepTime'), cookTime: num('cookTime'),
           tags: cleanTagsForSave($('tags').value.split(',')),
           imageUrl, sourceUrl: safeUrl($('sourceUrl').value) ? $('sourceUrl').value.trim() : '',
+          recipeSourceLink: safeUrl($('sourceUrl').value) ? $('sourceUrl').value.trim() : '',
+          techniqueSourceLink: safeUrl($('techniqueSourceLink').value) ? $('techniqueSourceLink').value.trim() : '',
+          category: $('category').value || '',
           updatedAt: serverTimestamp()
         };
         let id;
@@ -209,8 +249,10 @@
           id = (await addDoc(collection(db, 'recipes'), data)).id;
         }
         $('editor').classList.add('hidden');
-        $('done').innerHTML = '<h2>🎉 ' + (editId ? 'Changes saved' : 'Recipe saved') + '</h2><p>' + esc(title) + '</p>' +
-          '<p><a class="btn" href="recipe.html?id=' + encodeURIComponent(id) + '">View recipe</a> <a class="btn btn-secondary" href="submit-recipe.html">Add another</a></p>';
+        const isMimoSave = !!(mimoId && original) && !editId;
+        $('done').innerHTML = '<h2>🎉 ' + (editId ? 'Changes saved' : isMimoSave ? 'Your MiMO is saved in My Cookbook' : 'Recipe saved to My Cookbook') + '</h2><p>' + esc(title) + '</p>' +
+          (isMimoSave ? '<p class="muted">🔀 MiMO\'d from <a href="recipe.html?id=' + encodeURIComponent(mimoId) + '">' + esc(original.title || 'the original recipe') + '</a>. Your copy is private until you make it public.</p>' : '') +
+          '<p><a class="btn" href="recipe.html?id=' + encodeURIComponent(id) + '">View recipe</a> <a class="btn btn-secondary" href="my-cookbook.html">📖 My Cookbook</a> <a class="btn btn-secondary" href="submit-recipe.html">Add another</a></p>';
         $('done').classList.remove('hidden');
         scrollTo(0, 0);
       } catch (ex) {

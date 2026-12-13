@@ -22,7 +22,7 @@
   <div id="site-footer"></div>
   <script type="module" src="assets/js/layout.js"></script>
   <script type="module">
-    import { db, authReady, collection, getDocs, query, orderBy } from './assets/js/firebase.js';
+    import { db, authReady, collection, getDocs, query, orderBy, addDoc, serverTimestamp } from './assets/js/firebase.js';
     import { esc, safeUrl, createdMs } from './assets/js/utils.js';
     const box = document.getElementById('posts');
     authReady().then(u => { if (u) document.getElementById('new-post').classList.remove('hidden'); });
@@ -37,13 +37,38 @@
           '<span class="chip chip-sm">' + esc(p.category || 'General') + '</span>' +
           '<h2>' + esc(p.title || 'Untitled') + '</h2>' +
           '<p class="post-meta">' + esc(p.authorName || 'A home cook') + (ms ? ' · ' + new Date(ms).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '') + '</p>' +
-          '<div class="post-body">' + String(p.content || '').split(/\n+/).filter(Boolean).map(x => '<p>' + esc(x) + '</p>').join('') + '</div></article>';
+          '<div class="post-body">' + String(p.content || '').split(/\n+/).filter(Boolean).map(x => '<p>' + esc(x) + '</p>').join('') + '</div>' +
+          '<div class="comments-section"><h3>💬 Comments</h3><div class="comments-list" id="comments-' + esc(p.id) + '"><p class="muted">Loading comments…</p></div>' +
+          '<form class="comment-form" data-post="' + esc(p.id) + '"><label for="ci-' + esc(p.id) + '">Leave a comment</label><textarea id="ci-' + esc(p.id) + '" rows="2" placeholder="Share your thoughts…"></textarea>' +
+          '<p class="form-actions"><button class="btn" type="submit">Post comment</button> <span class="hint comment-status"></span></p></form></div></article>';
       }).join('') || '<div class="panel center"><p>No posts yet. Check back soon!</p></div>';
+      posts.forEach(p => loadComments(p.id));
     } catch (e) {
       // The live Firestore rules currently block public reads of blogPosts (see firestore.rules in this repo).
       console.warn('Blog unavailable', e);
       box.innerHTML = '<div class="panel center"><h2>The blog is coming soon</h2><p class="muted">In the meantime, <a href="categories.html">browse recipes</a>.</p></div>';
     }
+    async function loadComments(postId) {
+      const el = document.getElementById('comments-' + postId); if (!el) return;
+      try {
+        const snap = await getDocs(query(collection(db, 'blogPosts', postId, 'comments'), orderBy('createdAt', 'desc')));
+        el.innerHTML = snap.docs.map(d => { const c = d.data(); const ms = createdMs(c);
+          return '<div class="comment"><b>' + esc(c.authorName || 'A home cook') + '</b> <span class="muted">' + (ms ? new Date(ms).toLocaleDateString() : '') + '</span><p>' + esc(c.content || c.text || '') + '</p></div>';
+        }).join('') || '<p class="muted">No comments yet. Be the first!</p>';
+      } catch (e) { console.warn(e); el.innerHTML = '<p class="muted">Comments are unavailable right now.</p>'; }
+    }
+    box.addEventListener('submit', async e => {
+      const f = e.target.closest('.comment-form'); if (!f) return;
+      e.preventDefault();
+      const postId = f.dataset.post, ta = f.querySelector('textarea'), st = f.querySelector('.comment-status');
+      const user = await authReady();
+      if (!user) { st.innerHTML = '<a href="login.html?redirect=blog.html">Log in</a> to comment.'; return; }
+      const content = ta.value.trim(); if (!content) return;
+      try {
+        await addDoc(collection(db, 'blogPosts', postId, 'comments'), { content, authorId: user.uid, authorName: user.displayName || (user.email || '').split('@')[0] || 'A home cook', createdAt: serverTimestamp() });
+        ta.value = ''; st.textContent = 'Thanks!'; loadComments(postId);
+      } catch (err) { console.error(err); st.textContent = 'Your comment could not be posted.'; }
+    });
   </script>
 </body>
 </html>

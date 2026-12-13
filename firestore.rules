@@ -27,6 +27,12 @@ service cloud.firestore {
       }
     }
 
+    // Saved recipes: user_saves/{uid}_{recipeId}. Each cook can only read and change their own saves.
+    match /user_saves/{saveId} {
+      allow read, delete: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
     match /customTags/{id} {
       allow read: if true;   // written only by Cloud Functions (admin access)
     }
