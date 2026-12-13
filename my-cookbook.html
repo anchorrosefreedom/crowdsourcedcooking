@@ -2,191 +2,66 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Cookbook - CrowdSourced Cooking</title>
-  <link rel="canonical" href="https://crowdsourcedcooking.com/my-cookbook.html">
-  <meta name="description" content="Your personal recipe cookbook">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; color: #333; background: #f8f9fa; min-height: 100vh; }
-    header, header ul, header li { list-style: none; margin: 0; padding: 0; }
-    header { background: white; padding: 1rem 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 100; }
-    nav { max-width: 900px; margin: 0 auto; display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
-    .nav-links { display: flex; gap: 1.5rem; }
-    .nav-links a { color: #2a9d8f; text-decoration: none; font-weight: 500; }
-    .nav-links a.active { font-weight: bold; text-decoration: underline; }
-    main { max-width: 900px; margin: 2rem auto; padding: 1rem; }
-    h1 { color: #264653; font-size: 1.8rem; margin-bottom: 1rem; }
-    .filters { display: flex; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap; }
-    .filter-btn { padding: 0.5rem 1rem; border: none; border-radius: 20px; background: white; cursor: pointer; font-weight: 500; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: all 0.2s; }
-    .filter-btn:hover { background: #e9f5f4; }
-    .filter-btn.active { background: #2a9d8f; color: white; }
-    .recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem; }
-    .recipe-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: transform 0.2s; text-decoration: none; color: inherit; display: block; }
-    .recipe-card:hover { transform: translateY(-4px); box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
-    .recipe-card img { width: 100%; height: 180px; object-fit: cover; }
-    .recipe-card-content { padding: 1rem; }
-    .recipe-card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; color: #264653; }
-    .recipe-card .meta { font-size: 0.85rem; color: #666; margin-bottom: 0.5rem; }
-    .recipe-card .type { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.5rem; }
-    .recipe-card .type.created { background: #2a9d8f; color: white; }
-    .recipe-card .type.mimo { background: #e76f51; color: white; }
-    .recipe-card .type.saved { background: #f4a261; color: white; }
-    .recipe-card .tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-    .recipe-card .tag { background: #e9f5f4; color: #2a9d8f; padding: 0.15rem 0.5rem; border-radius: 10px; font-size: 0.75rem; }
-    .empty-state { text-align: center; padding: 4rem 2rem; color: #666; }
-    .empty-state h2 { color: #264653; margin-bottom: 0.5rem; }
-    .login-prompt { text-align: center; padding: 4rem 2rem; background: white; border-radius: 12px; }
-    .login-prompt a { color: #2a9d8f; font-weight: 600; text-decoration: none; }
-    .login-prompt a:hover { text-decoration: underline; }
-    #loading { text-align: center; padding: 2rem; color: #666; }
-    .hamburger { display: none; font-size: 1.5rem; cursor: pointer; background: none; border: none; }
-    @media (max-width: 768px) {
-      .nav-links { display: none; flex-direction: column; width: 100%; position: absolute; top: 100%; left: 0; background: white; padding: 1rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-      .nav-links.open { display: flex; }
-      .hamburger { display: block; }
-      nav { position: relative; }
-    }
-  </style>
+  <meta name="description" content="CrowdSourced Cooking: real recipes from real home cooks. Share, save and improve recipes together.">
+  <meta name="theme-color" content="#E76F51">
+  <meta property="og:title" content="My Cookbook - CrowdSourced Cooking">
+  <meta property="og:site_name" content="CrowdSourced Cooking">
+  <link rel="icon" href="2026-03-31-14-48-30-crowdsourced-cooking-logo.png">
+  <link rel="stylesheet" href="assets/css/site.css">
 </head>
-<body>
-  <header>
-    <nav>
-      <a href="index.html"><img src="2026-03-31-14-48-30-crowdsourced-cooking-logo.png" alt="CrowdSourced Cooking" style="height:60px; vertical-align:middle;"></a>
-      <button class="hamburger" onclick="toggleMenu()">☰</button>
-      <ul class="nav-links" id="nav-links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="categories.html">Recipes</a></li>
-        <li><a href="submit-recipe.html">Submit Recipe</a></li>
-        <li><a href="keto.html">Diets</a></li>
-        <li><a href="privacy.html">Privacy</a></li>
-        <li><a href="blog.html">Blog</a></li>
-        <li><a href="my-cookbook.html" class="active">My Cookbook</a></li>
-        <li><a href="login.html" id="auth-link">Login</a></li>
-      </ul>
-    </nav>
-  </header>
+<body data-page="cookbook">
+  <div id="site-header"></div>
   <main>
     <h1>📖 My Cookbook</h1>
-    <div class="filters">
-      <button class="filter-btn active" data-filter="all">All Recipes</button>
-      <button class="filter-btn" data-filter="created">Created</button>
-      <button class="filter-btn" data-filter="mimo">MiMO'd</button>
-      <button class="filter-btn" data-filter="saved">Saved</button>
+    <p id="status" class="skeleton">Loading your cookbook…</p>
+    <div id="login-needed" class="panel center hidden">
+      <h2>Your recipes, all in one place</h2>
+      <p class="muted">Log in to see the recipes you've added, saved and made your own.</p>
+      <a class="btn" href="login.html?redirect=my-cookbook.html">Log in</a>
     </div>
-    <div id="loading">Loading...</div>
-    <div id="recipe-container" class="recipe-grid" style="display:none"></div>
+    <div id="book" class="hidden">
+      <div class="chips" id="filters" style="margin:1rem 0">
+        <button class="chip active" data-f="all">All</button>
+        <button class="chip" data-f="created">I added</button>
+        <button class="chip" data-f="saved">Saved</button>
+        <button class="chip" data-f="mimo">My MiMOs</button>
+      </div>
+      <div class="grid" id="list"></div>
+    </div>
   </main>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-  <script>
-    function toggleMenu() { document.getElementById("nav-links").classList.toggle("open"); }
-    
-    // Firebase config
-    var firebaseConfig = {
-      apiKey: "AIzaSyA55nT8wJ4wr4YgwqezR9joLoAxk2p3f6U",
-      authDomain: "crowdsourcedcooking.firebaseapp.com",
-      projectId: "crowdsourcedcooking",
-      storageBucket: "crowdsourcedcooking.firebasestorage.app",
-      messagingSenderId: "000000000000",
-      appId: "1:000000000000:web:0000000000000000000000"
-    };
-    firebase.initializeApp(firebaseConfig);
-    var db = firebase.firestore();
-    var auth = firebase.auth();
-    
-    var currentFilter = 'all';
-    var allRecipes = [];
-    var userId = null;
-    
-    // Filter button handling
-    document.querySelectorAll('.filter-btn').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
-        this.classList.add('active');
-        currentFilter = this.getAttribute('data-filter');
-        renderRecipes();
-      });
-    });
-    
-    function renderRecipes() {
-      var container = document.getElementById('recipe-container');
-      var filtered = currentFilter === 'all' ? allRecipes : allRecipes.filter(function(r) { return r.type === currentFilter; });
-      
-      if (filtered.length === 0) {
-        var msg = currentFilter === 'all' ? 'Create, MiMO, or save recipes to see them here.' :
-                  currentFilter === 'created' ? 'You haven't created any recipes yet.' :
-                  currentFilter === 'mimo' ? 'You haven't MiMO'd any recipes yet.' :
-                  'No saved recipes yet.';
-        container.innerHTML = '<div class="empty-state"><h2>No recipes yet</h2><p>' + msg + '</p></div>';
-        return;
-      }
-      
-      container.innerHTML = filtered.map(function(r) {
-        var tagsHtml = (r.tags || []).slice(0, 3).map(function(t) { return '<span class="tag">' + t + '</span>'; }).join('');
-        var imgUrl = r.image || 'https://via.placeholder.com/400x300?text=No+Image';
-        var typeLabel = r.type === 'mimo' ? 'MiMO' : r.type === 'created' ? 'Created' : 'Saved';
-        return '<a href="recipe.html?id=' + r.id + '" class="recipe-card">' +
-          '<img src="' + imgUrl + '" alt="' + r.title + '">' +
-          '<div class="recipe-card-content">' +
-            '<span class="type ' + r.type + '">' + typeLabel + '</span>' +
-            '<h3>' + r.title + '</h3>' +
-            '<p class="meta">by ' + (r.author || 'Anonymous') + '</p>' +
-            '<div class="tags">' + tagsHtml + '</div>' +
-          '</div>' +
-        '</a>';
-      }).join('');
-    }
-    
-    // Auth state with delay for Firebase init
-    (function() {
-      setTimeout(function() {
-        auth.onAuthStateChanged(function(user) {
-          if (!user) {
-            document.getElementById('loading').style.display = 'none';
-            document.getElementById('recipe-container').style.display = 'block';
-            document.getElementById('recipe-container').innerHTML = '<div class="login-prompt"><p>Please <a href="login.html">login</a> to view your cookbook.</p></div>';
-            return;
-          }
-          
-          userId = user.uid;
-          loadUserRecipes();
-        });
-      }, 1000);
-    })();
-    
-    function loadUserRecipes() {
-      document.getElementById('loading').textContent = 'Loading your recipes...';
-      
-      // Fetch recipes where authorId matches current user
-      db.collection("recipes").where("authorId", "==", userId).get()
-        .then(function(snapshot) {
-          allRecipes = [];
-          snapshot.forEach(function(doc) {
-            var data = doc.data();
-            // Determine type: if mimoFrom exists, it's MiMO'd, otherwise created
-            var type = data.mimoFrom ? 'mimo' : 'created';
-            allRecipes.push({
-              id: doc.id,
-              title: data.title || 'Untitled',
-              author: data.author || 'Anonymous',
-              image: data.image || '',
-              tags: data.tags || [],
-              type: type,
-              mimoFrom: data.mimoFrom
-            });
-          });
-          
-          document.getElementById('loading').style.display = 'none';
-          document.getElementById('recipe-container').style.display = 'grid';
-          renderRecipes();
-        })
-        .catch(function(err) {
-          console.error("Error loading cookbook:", err);
-          document.getElementById('loading').textContent = 'Error loading recipes. Please try again.';
-        });
+  <div id="site-footer"></div>
+  <script type="module" src="assets/js/layout.js"></script>
+  <script type="module">
+    import { db, authReady, collection, query, where, getDocs } from './assets/js/firebase.js';
+    import { recipeCard, createdMs } from './assets/js/utils.js';
+    const $ = id => document.getElementById(id);
+    const user = await authReady();
+    $('status').classList.add('hidden');
+    if (!user) $('login-needed').classList.remove('hidden');
+    else {
+      const byId = new Map();
+      const run = async (q, kind) => {
+        try { (await getDocs(q)).forEach(d => { const r = byId.get(d.id) || { id: d.id, ...d.data(), kinds: new Set() }; r.kinds.add(kind); byId.set(d.id, r); }); }
+        catch (e) { console.warn('Cookbook query failed (' + kind + ')', e); }
+      };
+      const col = collection(db, 'recipes');
+      await Promise.all([
+        run(query(col, where('authorId', '==', user.uid)), 'created'),
+        run(query(col, where('userId', '==', user.uid)), 'created'),
+        run(query(col, where('savedBy', 'array-contains', user.uid)), 'saved'),
+      ]);
+      const all = [...byId.values()].map(r => { if (r.mimoFrom || r.isMimo) r.kinds.add('mimo'); return r; }).sort((a, b) => createdMs(b) - createdMs(a));
+      $('book').classList.remove('hidden');
+      const EMPTY = { all: 'Nothing here yet. Save a recipe you like, or add one of your own.', created: "You haven't added any recipes yet.", saved: 'Tap 🤍 Save on any recipe to keep it here.', mimo: "Tap 🔀 MiMO on any recipe to make your own version." };
+      const render = f => {
+        const list = f === 'all' ? all : all.filter(r => r.kinds.has(f));
+        $('list').innerHTML = list.map(recipeCard).join('') || '<div class="panel center"><p>' + EMPTY[f] + '</p><a class="btn" href="categories.html">Browse recipes</a> <a class="btn btn-secondary" href="submit-recipe.html">Add a recipe</a></div>';
+      };
+      $('filters').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; document.querySelectorAll('#filters .chip').forEach(c => c.classList.toggle('active', c === b)); render(b.dataset.f); };
+      render('all');
     }
   </script>
 </body>

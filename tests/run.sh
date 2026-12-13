@@ -2,7 +2,7 @@
 # Run all tests
 # Usage: ./tests/run.sh
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 echo "=== CrowdSourced Cooking Test Suite ==="
 echo ""

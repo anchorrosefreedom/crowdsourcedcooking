@@ -6,15 +6,29 @@
       "firestore.rules",
       "functions/**",
       "node_modules/**",
-      ".git/**"
+      "tests/**",
+      "**/.*",
+      "**/*.md",
+      "**/*.sh",
+      "package.json",
+      "package-lock.json"
     ],
     "headers": [
       {
-        "source": "**",
+        "source": "**/*.@(html|js|css)",
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "no-cache, no-store, must-revalidate"
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(png|jpg|jpeg|webp|svg|ico)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800"
           }
         ]
       }
@@ -24,10 +38,6 @@
     "rewrites": [
       {
         "source": "recipe",
-        "destination": "/recipe.html"
-      },
-      {
-        "source": "recipe.html",
         "destination": "/recipe.html"
       },
       {

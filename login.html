@@ -2,242 +2,123 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <meta name="description" content="Login to CrowdSourced Cooking">
-  <title>Login - CrowdSourced Cooking</title>
-  <style>
-    html, body { overflow-x: hidden; max-width: 100vw; margin: 0; padding: 0; }
-    *, *::before, *::after { box-sizing: border-box; max-width: 100%; }
-
-    :root {
-      --primary: #E76F51;
-      --secondary: #2A9D8F;
-      --dark: #264653;
-      --cream: #FEF7F4;
-      --text: #333;
-      --text-light: #666;
-      --shadow: 0 4px 20px rgba(0,0,0,0.08);
-      --radius: 12px;
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--cream); color: var(--text); line-height: 1.6; }
-
-    header { background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 100; }
-    .header-inner { display: flex; align-items: center; justify-content: space-between; max-width: 1200px; margin: 0 auto; padding: 0.75rem 1rem; }
-    header a img { height: 50px; width: auto; flex-shrink: 0; }
-
-    .nav { display: flex; gap: 0.25rem; align-items: center; }
-    .nav a { color: var(--text); text-decoration: none; font-weight: 500; font-size: 0.95rem; padding: 0.5rem 0.75rem; border-radius: 8px; transition: color 0.2s, background 0.2s; }
-    .nav a:hover { color: var(--primary); background: #fafafa; }
-    .nav a.active { color: var(--primary); }
-
-    .dropdown { position: relative; }
-    .dropdown-content { display: none; position: absolute; top: 100%; left: 0; background: white; min-width: 160px; border-radius: 8px; box-shadow: var(--shadow); padding: 0.5rem 0; z-index: 101; }
-    .dropdown:hover .dropdown-content { display: block; }
-    .dropdown-content a { display: block; padding: 0.6rem 1rem; }
-    .dropdown-content a:hover { background: #fafafa; }
-
-    .mobile-toggle { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; padding: 0.5rem; }
-    .mobile-menu { display: none; background: white; padding: 1rem; border-top: 1px solid #eee; }
-    .mobile-menu.open { display: block; }
-    .mobile-menu a { display: block; color: var(--text); text-decoration: none; font-weight: 500; padding: 0.75rem 0; border-bottom: 1px solid #f0f0f0; }
-    .mobile-section { margin-bottom: 1rem; }
-    .mobile-section-title { font-size: 0.8rem; color: var(--text-light); text-transform: uppercase; margin-bottom: 0.5rem; }
-
-    .container { max-width: 400px; margin: 3rem auto; background: white; padding: 2rem; border-radius: var(--radius); box-shadow: var(--shadow); }
-    .container h1 { text-align: center; margin-bottom: 1.5rem; color: var(--dark); }
-    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid #eee; }
-    .tab { flex: 1; text-align: center; padding: 0.75rem; cursor: pointer; color: var(--text-light); border-bottom: 2px solid transparent; margin-bottom: -2px; }
-    .tab.active { color: var(--secondary); border-bottom-color: var(--secondary); font-weight: bold; }
-    .form-section { display: none; }
-    .form-section.active { display: block; }
-
-    input { width: 100%; padding: 0.75rem; margin-bottom: 1rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
-    .btn { width: 100%; padding: 0.75rem; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-bottom: 1rem; }
-    .btn-primary { background: var(--secondary); }
-    .btn-primary:hover { background: #248a7d; }
-    .btn-google { background: #E31937; }
-    .btn-google:hover { background: #C00F2D; }
-
-    .error { color: #e53e3e; background: #fee; padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem; display: none; font-size: 0.9rem; }
-    .success { color: #2e7d32; background: #e8f5e9; padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem; display: none; font-size: 0.9rem; }
-    .forgot { text-align: right; margin-bottom: 1rem; }
-    .forgot a { color: var(--secondary); font-size: 0.9rem; }
-
-    footer { background: var(--dark); color: white; padding: 3rem 1rem; text-align: center; margin-top: 4rem; }
-    footer a { color: white; opacity: 0.8; }
-    footer a:hover { opacity: 1; }
-
-    @media (max-width: 768px) {
-      .nav { display: none; }
-      .mobile-toggle { display: block; }
-      .container { margin: 2rem 1rem; }
-    }
-  </style>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in - CrowdSourced Cooking</title>
+  <meta name="description" content="CrowdSourced Cooking: real recipes from real home cooks. Share, save and improve recipes together.">
+  <meta name="theme-color" content="#E76F51">
+  <meta property="og:title" content="Log in - CrowdSourced Cooking">
+  <meta property="og:site_name" content="CrowdSourced Cooking">
+  <link rel="icon" href="2026-03-31-14-48-30-crowdsourced-cooking-logo.png">
+  <link rel="stylesheet" href="assets/css/site.css">
 </head>
-<body>
-  <header>
-    <div class="header-inner">
-      <a href="index.html"><img src="2026-03-31-14-48-30-crowdsourced-cooking-logo.png" alt="CrowdSourced Cooking"></a>
-      <nav class="nav">
-        <a href="index.html">Home</a>
-        <div class="dropdown">
-          <a href="categories.html">Recipes ▾</a>
-          <div class="dropdown-content">
-            <a href="category.html?cat=keto">🥑 Keto</a>
-            <a href="category.html?cat=carnivore">🥩 Carnivore</a>
-            <a href="category.html?cat=low-carb">🥗 Low Carb</a>
-            <a href="categories.html">All Recipes</a>
-          </div>
+<body data-page="login">
+  <div id="site-header"></div>
+  <main>
+    <div class="auth-box panel">
+      <p id="checking" class="skeleton">One moment…</p>
+      <div id="signed-in" class="center hidden">
+        <h1>You're logged in</h1>
+        <p class="muted" id="who"></p>
+        <p><a class="btn" id="continue" href="index.html">Continue</a></p>
+        <p><a href="logout.html">Log out</a></p>
+      </div>
+      <div id="auth-forms" class="hidden">
+        <div class="mode-tabs" role="tablist" style="justify-content:center">
+          <button class="chip active" id="tab-login" role="tab">Log in</button>
+          <button class="chip" id="tab-signup" role="tab">Create account</button>
         </div>
-        <a href="submit-recipe.html">Submit</a>
-        <div class="dropdown">
-          <a href="about.html">About ▾</a>
-          <div class="dropdown-content">
-            <a href="about.html">About Us</a>
-            <a href="privacy.html">Privacy</a>
-          </div>
-        </div>
-        <a href="login.html" class="active">Login</a>
-      </nav>
-      <button class="mobile-toggle" onclick="document.querySelector('.mobile-menu').classList.toggle('open')">☰</button>
-    </div>
-    <nav class="mobile-menu">
-      <div class="mobile-section">
-        <div class="mobile-section-title">Menu</div>
-        <a href="index.html">Home</a>
-        <a href="categories.html">All Recipes</a>
-        <a href="submit-recipe.html">Submit Recipe</a>
-        <a href="about.html">About</a>
-        <a href="login.html">Login</a>
+        <h1 class="center" id="heading" style="font-size:1.6rem">Welcome back</h1>
+        <button class="btn btn-google" id="google-btn" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Continue with Google</button>
+        <div class="divider">or with email</div>
+        <form id="email-form" novalidate>
+          <div id="name-row" class="hidden"><label for="name">Your name <span class="hint">(shown on your recipes)</span></label><input type="text" id="name" autocomplete="name" maxlength="60"></div>
+          <label for="email">Email</label>
+          <input type="email" id="email" autocomplete="email" required>
+          <label for="password">Password</label>
+          <input type="password" id="password" autocomplete="current-password" required minlength="6">
+          <p class="notice error hidden" id="error"></p>
+          <p class="notice hidden" id="info"></p>
+          <button class="btn full" type="submit" id="submit-btn" style="margin-top:1rem">Log in</button>
+        </form>
+        <p class="center"><button class="btn btn-ghost" id="forgot" type="button">Forgot password?</button></p>
       </div>
-      <div class="mobile-section">
-        <div class="mobile-section-title">Diets</div>
-        <a href="category.html?cat=keto">🥑 Keto</a>
-        <a href="category.html?cat=carnivore">🥩 Carnivore</a>
-        <a href="category.html?cat=low-carb">🥗 Low Carb</a>
-      </div>
-      <div class="mobile-section">
-        <div class="mobile-section-title">Info</div>
-        <a href="privacy.html">Privacy</a>
-      </div>
-    </nav>
-  </header>
-
-  <div class="container">
-    <h1>Welcome Back</h1>
-
-    <div class="tabs">
-      <div class="tab active" onclick="switchTab('login')">Login</div>
-      <div class="tab" onclick="switchTab('signup')">Sign Up</div>
     </div>
-
-    <div id="login-form" class="form-section active">
-      <div class="error" id="login-error"></div>
-      <input type="email" id="login-email" placeholder="Email">
-      <input type="password" id="login-password" placeholder="Password">
-      <div class="forgot"><a href="#" onclick="resetPassword()">Forgot password?</a></div>
-      <button class="btn btn-primary" onclick="loginEmail()">Login</button>
-      <button class="btn btn-google" onclick="loginGoogle()">Continue with Google</button>
-    </div>
-
-    <div id="signup-form" class="form-section">
-      <div class="error" id="signup-error"></div>
-      <input type="email" id="signup-email" placeholder="Email">
-      <input type="password" id="signup-password" placeholder="Password (6+ characters)">
-      <button class="btn btn-primary" onclick="signupEmail()">Sign Up</button>
-      <button class="btn btn-google" onclick="loginGoogle()">Continue with Google</button>
-    </div>
-
-    <div class="success" id="success-message"></div>
-  </div>
-
-  <footer>
-    <p>© 2026 CrowdSourced Cooking — <a href="privacy.html">Privacy</a></p>
-  </footer>
-
+  </main>
+  <div id="site-footer"></div>
+  <script type="module" src="assets/js/layout.js"></script>
   <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js';
-    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js';
+    import { auth, authReady, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, updateProfile } from './assets/js/firebase.js';
+    import { safeRedirect } from './assets/js/utils.js';
+    const $ = id => document.getElementById(id);
+    const next = safeRedirect(new URLSearchParams(location.search).get('redirect'));
+    let mode = 'login';
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyA55nT8wJ4wr4YgwqezR9joLoAxk2p3f6U",
-      authDomain: "crowdsourcedcooking.firebaseapp.com",
-      projectId: "crowdsourcedcooking",
-      storageBucket: "crowdsourcedcooking.firebasestorage.app",
-      messagingSenderId: "1025589287082",
-      appId: "1:1025589287082:web:15569e323aa2781ab858d3"
+    const user = await authReady();
+    $('checking').classList.add('hidden');
+    if (user) {
+      // Already logged in: offer to continue instead of auto-redirecting (no loops possible).
+      $('who').textContent = 'Signed in as ' + (user.displayName || user.email || 'you');
+      $('continue').href = next;
+      $('signed-in').classList.remove('hidden');
+    } else {
+      $('auth-forms').classList.remove('hidden');
+    }
+
+    function setMode(m) {
+      mode = m;
+      $('tab-login').classList.toggle('active', m === 'login');
+      $('tab-signup').classList.toggle('active', m === 'signup');
+      $('name-row').classList.toggle('hidden', m !== 'signup');
+      $('heading').textContent = m === 'login' ? 'Welcome back' : 'Join CrowdSourced Cooking';
+      $('submit-btn').textContent = m === 'login' ? 'Log in' : 'Create account';
+      $('password').autocomplete = m === 'login' ? 'current-password' : 'new-password';
+      $('forgot').classList.toggle('hidden', m !== 'login');
+      $('error').classList.add('hidden');
+    }
+    $('tab-login').onclick = () => setMode('login');
+    $('tab-signup').onclick = () => setMode('signup');
+    if (new URLSearchParams(location.search).get('mode') === 'signup') setMode('signup');
+
+    const FRIENDLY = {
+      'auth/invalid-credential': 'That email and password don\'t match. Try again, or reset your password.',
+      'auth/wrong-password': 'That email and password don\'t match. Try again, or reset your password.',
+      'auth/user-not-found': 'No account uses that email yet. Choose "Create account".',
+      'auth/email-already-in-use': 'An account already uses that email. Choose "Log in" instead.',
+      'auth/weak-password': 'Please use a password with at least 6 characters.',
+      'auth/invalid-email': 'Please enter a valid email address.',
+      'auth/too-many-requests': 'Too many tries. Please wait a minute and try again.',
+      'auth/popup-closed-by-user': 'The Google window was closed before finishing.',
+      'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups and try again.',
+      'auth/unauthorized-domain': 'Google sign-in isn\'t enabled for this web address yet.'
     };
+    const showError = e => { console.error(e); $('error').textContent = FRIENDLY[e.code] || 'Something went wrong. Please try again.'; $('error').classList.remove('hidden'); };
+    const done = () => location.replace(next);
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-
-    window.switchTab = function(tab) {
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.form-section').forEach(f => f.classList.remove('active'));
-      if (tab === 'login') {
-        document.querySelector('.tab:nth-child(1)').classList.add('active');
-        document.getElementById('login-form').classList.add('active');
-      } else {
-        document.querySelector('.tab:nth-child(2)').classList.add('active');
-        document.getElementById('signup-form').classList.add('active');
-      }
-    };
-
-    window.loginEmail = async function() {
-      const email = document.getElementById('login-email').value;
-      const password = document.getElementById('login-password').value;
-      const errorEl = document.getElementById('login-error');
-      errorEl.style.display = 'none';
+    $('email-form').onsubmit = async e => {
+      e.preventDefault();
+      $('error').classList.add('hidden');
+      const email = $('email').value.trim(), password = $('password').value;
+      if (!email || !password) { showError({ code: !email ? 'auth/invalid-email' : 'auth/weak-password' }); return; }
+      $('submit-btn').disabled = true;
       try {
-        await signInWithEmailAndPassword(auth, email, password);
-        const params = new URLSearchParams(window.location.search);
-        window.location.href = params.get('redirect') || 'index.html';
-      } catch (e) {
-        errorEl.textContent = e.message.split('Firebase: ').pop();
-        errorEl.style.display = 'block';
-      }
+        if (mode === 'login') await signInWithEmailAndPassword(auth, email, password);
+        else {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const name = $('name').value.trim();
+          if (name) await updateProfile(cred.user, { displayName: name });
+        }
+        done();
+      } catch (err) { showError(err); $('submit-btn').disabled = false; }
     };
-
-    window.signupEmail = async function() {
-      const email = document.getElementById('signup-email').value;
-      const password = document.getElementById('signup-password').value;
-      const errorEl = document.getElementById('signup-error');
-      errorEl.style.display = 'none';
-      try {
-        await createUserWithEmailAndPassword(auth, email, password);
-        window.location.href = 'index.html';
-      } catch (e) {
-        errorEl.textContent = e.message.split('Firebase: ').pop();
-        errorEl.style.display = 'block';
-      }
+    $('google-btn').onclick = async () => {
+      try { await signInWithPopup(auth, new GoogleAuthProvider()); done(); } catch (err) { showError(err); }
     };
-
-    window.loginGoogle = async function() {
-      try {
-        const provider = new GoogleAuthProvider();
-        await signInWithPopup(auth, provider);
-        window.location.href = 'index.html';
-      } catch (e) {
-        alert('Google login failed: ' + e.message);
-      }
-    };
-
-    window.resetPassword = async function() {
-      const email = document.getElementById('login-email').value;
-      if (!email) {
-        alert('Enter your email first');
-        return;
-      }
-      try {
-        await sendPasswordResetEmail(auth, email);
-        const successEl = document.getElementById('success-message');
-        successEl.textContent = 'Password reset email sent! Check your inbox.';
-        successEl.style.display = 'block';
-      } catch (e) {
-        alert('Error: ' + e.message);
-      }
+    $('forgot').onclick = async () => {
+      const email = $('email').value.trim();
+      if (!email) { $('error').textContent = 'Type your email above first, then tap "Forgot password?" again.'; $('error').classList.remove('hidden'); $('email').focus(); return; }
+      try { await sendPasswordResetEmail(auth, email); $('info').textContent = 'Check your inbox for a link to reset your password.'; $('info').classList.remove('hidden'); $('error').classList.add('hidden'); }
+      catch (err) { showError(err); }
     };
   </script>
 </body>

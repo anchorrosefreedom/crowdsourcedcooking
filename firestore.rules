@@ -1,9 +1,38 @@
 rules_version = '2';
+// Proposed rules for the site code on the homer-fixes branch.
+// NOT deployed. Review, then publish with: firebase deploy --only firestore:rules
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
+    function signedIn() { return request.auth != null; }
+    function isOwner(data) {
+      return signedIn() && (data.get('authorId', null) == request.auth.uid || data.get('userId', null) == request.auth.uid);
+    }
+
+    match /recipes/{id} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow create: if signedIn() && request.resource.data.authorId == request.auth.uid;
+      // Owners can edit their recipe; any signed-in cook may only save it or like it.
+      allow update: if isOwner(resource.data)
+        || (signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['savedBy', 'upvotes']));
+      allow delete: if isOwner(resource.data);
+    }
+
+    match /blogPosts/{id} {
+      allow read: if true;   // the live rules currently block this, which is why the blog page fails
+      allow create: if signedIn() && request.resource.data.authorId == request.auth.uid;
+      allow update, delete: if isOwner(resource.data);
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if signedIn();
+      }
+    }
+
+    match /customTags/{id} {
+      allow read: if true;   // written only by Cloud Functions (admin access)
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
