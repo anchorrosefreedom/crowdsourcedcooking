@@ -7,14 +7,47 @@ service cloud.firestore {
     function isOwner(data) {
       return signedIn() && (data.get('authorId', null) == request.auth.uid || data.get('userId', null) == request.auth.uid);
     }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
     match /recipes/{id} {
       allow read: if true;
-      allow create: if signedIn() && request.resource.data.authorId == request.auth.uid;
-      // Owners can edit their recipe; any signed-in cook may only save it or like it.
-      allow update: if isOwner(resource.data)
-        || (signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['savedBy', 'upvotes']));
+      // New recipes start with zero legacy vote counters.
+      allow create: if signedIn() && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.get('upvotes', 0) == 0
+        && request.resource.data.get('downvotes', 0) == 0;
+      // Owners can edit their recipe but not its vote counters or owner fields;
+      // any signed-in cook may only change the savedBy list (older save format).
+      // Nobody can change upvotes/downvotes from the site, so counts can't be faked.
+      allow update: if (isOwner(resource.data) && !changed().hasAny(['upvotes', 'downvotes', 'authorId', 'userId']))
+        || (signedIn() && changed().hasOnly(['savedBy']));
       allow delete: if isOwner(resource.data);
+
+      // Thumbs up / down: one doc per cook, keyed by their uid, value 1 or -1.
+      // The page counts these with an aggregate query and adds the old upvotes/downvotes counters.
+      match /votes/{uid} {
+        allow read: if true;
+        allow create, update: if signedIn() && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['value', 'updatedAt'])
+          && request.resource.data.value in [1, -1]
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if signedIn() && uid == request.auth.uid;
+      }
+
+      // Comments: anyone can read; signed-in cooks post as themselves and can delete their own.
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if signedIn()
+          && exists(/databases/$(database)/documents/recipes/$(id))
+          && request.resource.data.keys().hasOnly(['content', 'authorId', 'authorName', 'createdAt'])
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.content is string
+          && request.resource.data.content.size() > 0
+          && request.resource.data.content.size() <= 1000
+          && request.resource.data.authorName is string
+          && request.resource.data.authorName.size() <= 60
+          && request.resource.data.createdAt == request.time;
+        allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
+      }
     }
 
     match /blogPosts/{id} {

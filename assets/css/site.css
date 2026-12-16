@@ -121,6 +121,22 @@ textarea { resize: vertical; min-height: 6rem; }
 .servings-ctl { display: inline-flex; align-items: center; gap: .3rem; }
 .servings-ctl button { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; cursor: pointer; font-size: 1rem; line-height: 1; }
 .recipe-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+/* Thumbs up / down */
+.votes { display: inline-flex; gap: .5rem; }
+.vote-btn span { font-variant-numeric: tabular-nums; font-weight: 700; }
+.vote-btn.on { background: #fdebe5; border-color: var(--primary); color: var(--primary-dark); }
+/* Recipe comments */
+.comments { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.comments h2 { font-size: 1.3rem; }
+.comment-form label { margin-top: 0; }
+.comment-form textarea { min-height: 5rem; }
+.comment-form-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .5rem; flex-wrap: wrap; }
+.comment { background: var(--cream); border-radius: 12px; padding: .75rem 1rem; margin: .75rem 0; }
+.comment-head { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; font-size: .92rem; }
+.comment-head b { color: var(--dark); }
+.comment-del { margin-left: auto; font-size: .85rem; padding: .2rem .55rem; }
+.comment p { margin: .35rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .comment-form-row .btn { width: 100%; } }
 .cook-layout { display: grid; grid-template-columns: minmax(240px, 1fr) 2fr; gap: 1.5rem; margin-top: 1.5rem; }
 @media (max-width: 760px) { .cook-layout { grid-template-columns: 1fr; } }
 .cook-layout h2 { font-size: 1.3rem; margin-top: 0; }

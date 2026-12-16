@@ -21,7 +21,7 @@
   <div id="site-footer"></div>
   <script type="module" src="assets/js/layout.js"></script>
   <script type="module">
-    import { db, auth, authReady, doc, getDoc, setDoc, deleteDoc, updateDoc, increment, collection, query, where, getDocs, arrayRemove } from './assets/js/firebase.js';
+    import { db, auth, authReady, doc, getDoc, setDoc, deleteDoc, updateDoc, collection, query, where, getDocs, arrayRemove, addDoc, orderBy, limit, serverTimestamp, getCountFromServer } from './assets/js/firebase.js';
     import { esc, safeUrl, toList, recipeTags, recipeMinutes, fmtMinutes, servingsOf, authorOf, imageOf, emojiOf } from './assets/js/utils.js';
 
     const box = document.getElementById('recipe');
@@ -73,7 +73,7 @@
         (r.isMimo ? '<p class="notice warn">This is your private MiMO copy. Only people with this link can see it until you make it public.</p>' : '') +
         '<div class="recipe-head"><div>' +
           '<h1>' + esc(r.title || 'Untitled recipe') + '</h1>' +
-          '<p class="byline">by ' + esc(authorOf(r)) + ((r.upvotes | 0) ? ' · 👍 <span id="likes">' + (r.upvotes | 0) + '</span>' : ' · 👍 <span id="likes">0</span>') + '</p>' +
+          '<p class="byline">by ' + esc(authorOf(r)) + '</p>' +
           (r.description ? '<p>' + esc(r.description) + '</p>' : '') +
           '<div class="facts">' + fact(fmtMinutes(total), 'Total') + fact(fmtMinutes(prep), 'Prep') + fact(fmtMinutes(cook), 'Cook') +
             (baseServ ? '<div class="fact"><b class="servings-ctl"><button id="s-minus" aria-label="Fewer servings">−</button><span id="serv">' + baseServ + '</span><button id="s-plus" aria-label="More servings">+</button></b><span>Servings</span></div>' : '') +
@@ -81,7 +81,10 @@
           (tags.length ? '<div class="chips">' + tags.map(t => '<a class="chip chip-sm" href="categories.html?tag=' + encodeURIComponent(t.key) + '">' + esc(t.label) + '</a>').join('') + '</div>' : '') +
           '<div class="recipe-actions">' +
             '<button class="btn" id="save-btn">🤍 Save to Cookbook</button>' +
-            '<button class="btn btn-secondary" id="like-btn">👍 Like</button>' +
+            '<span class="votes" role="group" aria-label="Rate this recipe">' +
+              '<button class="btn btn-secondary vote-btn" id="vote-up" aria-pressed="false" title="Thumbs up">👍 <span id="up-count">' + (r.upvotes | 0) + '</span></button>' +
+              '<button class="btn btn-secondary vote-btn" id="vote-down" aria-pressed="false" title="Thumbs down">👎 <span id="down-count">' + (r.downvotes | 0) + '</span></button>' +
+            '</span>' +
             '<a class="btn btn-secondary" href="submit-recipe.html?mimo=' + encodeURIComponent(r.id) + '" title="Make it My Own: get your own copy, change it, and save it to your cookbook">🔀 MiMO: Make it My Own</a>' +
             '<button class="btn btn-secondary" id="share-btn">🔗 Share</button>' +
             '<button class="btn btn-secondary" onclick="print()">🖨 Print</button>' +
@@ -96,6 +99,8 @@
         '</div>' +
         ((src || tech) ? '<p class="source">' + (src ? 'Original recipe: <a href="' + esc(src) + '" target="_blank" rel="noopener nofollow">' + esc(src) + '</a><br>' : '') + (tech ? 'Technique: <a href="' + esc(tech) + '" target="_blank" rel="noopener nofollow">' + esc(tech) + '</a>' : '') + '</p>' : '') +
         '<div id="mimo-forks"></div>' +
+        '<section class="comments no-print" id="comments"><h2>💬 Comments <span class="muted" id="comment-count"></span></h2>' +
+          '<div id="comment-form-box"></div><div id="comment-list"><p class="muted">Loading comments…</p></div></section>' +
         '</article>';
 
       let serv = baseServ;
@@ -119,6 +124,7 @@
 
       wireActions();
       showLineage();
+      setupComments();
     }
 
     // MiMO credit: link back to the original recipe, and list public versions others made from this one.
@@ -139,6 +145,109 @@
         if (forks.length && el) el.innerHTML = '<div class="mimo-lineage forks"><span class="lbl">🔀 MiMO versions of this recipe:</span> ' +
           forks.map(f => '<a href="recipe.html?id=' + encodeURIComponent(f.id) + '">' + esc(f.title || 'Untitled') + '</a> <span class="muted">by ' + esc(authorOf(f)) + '</span>').join(' · ') + '</div>';
       } catch (e) { console.warn('Could not load MiMO versions', e); }
+    }
+
+    // ---- Thumbs up / thumbs down ---------------------------------------------
+    // One vote per cook: recipes/{id}/votes/{uid} = { value: 1 | -1, updatedAt }.
+    // Older likes live in the recipe's upvotes/downvotes counters; they are kept and added in.
+    const loginHref = () => 'login.html?redirect=' + encodeURIComponent('recipe.html?id=' + r.id);
+    async function setupVotes(user) {
+      const upBtn = document.getElementById('vote-up'), downBtn = document.getElementById('vote-down');
+      const votesCol = collection(db, 'recipes', r.id, 'votes');
+      const voteRef = u => doc(db, 'recipes', r.id, 'votes', u.uid);
+      let up = r.upvotes | 0, down = r.downvotes | 0, mine = 0;
+      try {
+        const [u, d] = await Promise.all([
+          getCountFromServer(query(votesCol, where('value', '==', 1))),
+          getCountFromServer(query(votesCol, where('value', '==', -1))),
+        ]);
+        up += u.data().count; down += d.data().count;
+      } catch (e) { console.warn('Vote counts unavailable', e); }
+      if (user) { try { const v = await getDoc(voteRef(user)); if (v.exists()) mine = v.data().value | 0; } catch (e) { console.warn(e); } }
+      const draw = () => {
+        document.getElementById('up-count').textContent = up;
+        document.getElementById('down-count').textContent = down;
+        upBtn.classList.toggle('on', mine === 1); upBtn.setAttribute('aria-pressed', String(mine === 1));
+        downBtn.classList.toggle('on', mine === -1); downBtn.setAttribute('aria-pressed', String(mine === -1));
+      };
+      draw();
+      let busy = false;
+      const vote = async val => {
+        if (busy) return;
+        const u = await needLogin('vote on recipes'); if (!u) return;
+        const next = mine === val ? 0 : val, prev = mine;
+        busy = true;
+        try {
+          if (next === 0) await deleteDoc(voteRef(u));
+          else await setDoc(voteRef(u), { value: next, updatedAt: serverTimestamp() });
+          if (prev === 1) up--; if (prev === -1) down--;
+          if (next === 1) up++; if (next === -1) down++;
+          mine = next; draw();
+        } catch (e) { console.error(e); msg('Sorry, your vote could not be saved right now.'); }
+        busy = false;
+      };
+      upBtn.onclick = () => vote(1);
+      downBtn.onclick = () => vote(-1);
+    }
+
+    // ---- Comments -------------------------------------------------------------
+    // recipes/{id}/comments/{auto} = { content, authorId, authorName, createdAt } (same shape as blog comments).
+    const MAX_COMMENT = 1000;
+    let commentUser = null;
+    async function setupComments() {
+      commentUser = await authReady();
+      const box = document.getElementById('comment-form-box');
+      if (!commentUser) {
+        box.innerHTML = '<p class="notice comment-login">💬 <a href="' + esc(loginHref()) + '"><b>Log in to comment</b></a>. Anyone can read the comments below.</p>';
+      } else {
+        box.innerHTML = '<form id="comment-form" class="comment-form"><label for="comment-text">Add a comment <span class="hint">as ' + esc(nameOf(commentUser)) + '</span></label>' +
+          '<textarea id="comment-text" rows="3" maxlength="' + MAX_COMMENT + '" placeholder="Made it? Changed something? Share how it went."></textarea>' +
+          '<div class="comment-form-row"><span class="hint" id="comment-left">' + MAX_COMMENT + ' characters left</span><button class="btn" type="submit" id="comment-post">Post comment</button></div>' +
+          '<p class="muted hidden" id="comment-msg"></p></form>';
+        const ta = document.getElementById('comment-text'), left = document.getElementById('comment-left');
+        ta.addEventListener('input', () => { left.textContent = (MAX_COMMENT - ta.value.length) + ' characters left'; });
+        document.getElementById('comment-form').addEventListener('submit', async e => {
+          e.preventDefault();
+          const content = ta.value.trim(), m = document.getElementById('comment-msg'), btn = document.getElementById('comment-post');
+          const say = t => { m.textContent = t; m.classList.remove('hidden'); };
+          if (!content) return say('Write something first.');
+          if (content.length > MAX_COMMENT) return say('Please keep comments under ' + MAX_COMMENT + ' characters.');
+          btn.disabled = true;
+          try {
+            await addDoc(collection(db, 'recipes', r.id, 'comments'), { content, authorId: commentUser.uid, authorName: nameOf(commentUser), createdAt: serverTimestamp() });
+            ta.value = ''; left.textContent = MAX_COMMENT + ' characters left'; m.classList.add('hidden');
+            await loadComments();
+          } catch (err) { console.error(err); say('Sorry, your comment could not be posted right now.'); }
+          btn.disabled = false;
+        });
+      }
+      document.getElementById('comment-list').addEventListener('click', async e => {
+        const b = e.target.closest('[data-del]'); if (!b || !commentUser) return;
+        if (!confirm('Delete your comment?')) return;
+        try { await deleteDoc(doc(db, 'recipes', r.id, 'comments', b.dataset.del)); await loadComments(); }
+        catch (err) { console.error(err); alert('Sorry, that comment could not be deleted.'); }
+      });
+      loadComments();
+    }
+    function nameOf(u) { return String(u.displayName || (u.email || '').split('@')[0] || 'A home cook').slice(0, 60); }
+    async function loadComments() {
+      const list = document.getElementById('comment-list'), count = document.getElementById('comment-count');
+      try {
+        const snap = await getDocs(query(collection(db, 'recipes', r.id, 'comments'), orderBy('createdAt', 'desc'), limit(200)));
+        count.textContent = snap.size ? '(' + snap.size + ')' : '';
+        list.innerHTML = snap.docs.map(d => {
+          const c = d.data(), ms = c.createdAt?.toMillis ? c.createdAt.toMillis() : 0;
+          const when = ms ? new Date(ms).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : 'just now';
+          const mineC = commentUser && c.authorId === commentUser.uid;
+          return '<div class="comment"><div class="comment-head"><b>' + esc(c.authorName || 'A home cook') + '</b><span class="muted">' + esc(when) + '</span>' +
+            (mineC ? '<button class="btn btn-ghost comment-del" data-del="' + esc(d.id) + '" title="Delete your comment">Delete</button>' : '') +
+            '</div><p>' + esc(c.content || '') + '</p></div>';
+        }).join('') || '<p class="muted">No comments yet. Be the first to share how it went!</p>';
+      } catch (e) {
+        console.warn('Comments unavailable', e);
+        count.textContent = '';
+        list.innerHTML = '<p class="muted">Comments are unavailable right now.</p>';
+      }
     }
 
     function msg(t) { const m = document.getElementById('action-msg'); m.innerHTML = t; m.classList.remove('hidden'); }
@@ -174,18 +283,7 @@
           drawSave(); msg(saving ? 'Saved to <a href="my-cookbook.html">My Cookbook</a>.' : 'Removed from your cookbook.');
         } catch (e) { console.error(e); msg('Sorry, that could not be saved right now.'); }
       };
-      const likeBtn = document.getElementById('like-btn');
-      const likedKey = 'liked:' + r.id;
-      if (localStorage.getItem(likedKey)) { likeBtn.disabled = true; likeBtn.textContent = '👍 Liked'; }
-      likeBtn.onclick = async () => {
-        const u = await needLogin('like recipes'); if (!u) return;
-        try {
-          await updateDoc(doc(db, 'recipes', r.id), { upvotes: increment(1) });
-          localStorage.setItem(likedKey, '1');
-          likeBtn.disabled = true; likeBtn.textContent = '👍 Liked';
-          document.getElementById('likes').textContent = (r.upvotes | 0) + 1;
-        } catch (e) { console.error(e); msg('Sorry, your like could not be saved right now.'); }
-      };
+      setupVotes(user);
       document.getElementById('share-btn').onclick = async () => {
         const url = location.origin + location.pathname + '?id=' + encodeURIComponent(r.id);
         if (navigator.share) { try { await navigator.share({ title: r.title, url }); } catch {} }
