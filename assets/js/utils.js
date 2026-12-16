@@ -103,9 +103,38 @@ export function emojiOf(r) {
   for (const { key } of recipeTags(r)) if (EMOJI[key]) return EMOJI[key];
   return '🍽️';
 }
-// Obvious developer test entries and private MiMO copies are hidden from public lists (data is untouched).
+// Extra copies of the same recipe (double uploads/imports), hidden from public lists only.
+// For each duplicate group the most complete copy (photo, clean steps), else the oldest, stays shown.
+// Nothing is deleted: these still open by link and still appear in their owner's My Cookbook.
+const DUPLICATE_IDS = new Set([
+  'yjOg478kHETi6LQNA5A8', // Crispy Fried Chicken Wings (kept 2ongy9uc…)
+  '9ZCkndmInjT0KYrKcVIi', // Grilled Salmon with Lemon (kept xe1LrHmN…)
+  'FTz7tzQ1MQOgqyBdU6Ei', // Creamy Scrambled Eggs (kept uazx82PQ…)
+  'UXLYEykFM59hTTJ4xsbB', // Classic Bacon Cheeseburger (kept uGjryNd9…)
+  'uKFqA9QcuMEpYjoBhMVE', // Herb-Crusted Pork Chop (kept ckoCN9Vl…)
+  '38znHFDlrAtb4vdRe6SR', // Keto Low Carb Coconut Flour Bread (kept SWjMLIJi…)
+  '4w9nYwe7fFeF34owmVO2', // Keto Low Carb Coconut Flour Bread
+  'GjF93UUoHkp7cQQkZTwo', // Keto Low Carb Coconut Flour Bread ("Test instructions")
+  'PXsh819rO56hc16xvnPr', // Keto Low Carb Coconut Flour Bread
+  '4fDBvfhDVhSzLygzdsWY', // Easy Sugar Free Low Carb Keto Breakfast Sausage (kept SaIuTHhl…)
+  'LDDygOyhbtCf7CmLY40y', // Girl Scout Tagalong Cookies (kept 8fHi6SAf…)
+  'vveQtxezDk7YqUlUU4x9', // Girl Scout Tagalong Cookies
+  '9F9RAZjBJYAC4R5eG50y', // Best Sugar Free … Keto Mug Brownie (kept stGbF62D…)
+  'Hk5Q68vyK2ZaH5oYAxTH', // Low Carb Keto Mint Chip Ice Cream (kept EtZsvAP2…)
+  'OKKh0Zs6PLth1hKwBRP0', // Italian Lemon Zabaglione (kept ydi1M0vG…)
+  'YWBclTbMGOjI5pgoWIbP', // Italian Lemon Zabaglione
+  'nGeiXA6oTE79SAcL7RX5', // Italian Lemon Zabaglione
+  'Z9eAlmpBw3ItT5PuZ0RU', // Italian Lemon Zabaglione (unchanged MiMO copy of ydi1M0vG…)
+  'tuMOu82plgysbWgayilH', // Healthy Low Carb Keto Avocado Deviled Eggs (kept OTcwkbBJ…)
+  'QBgVht4yHokIiDKYxgPz', // Baked Fluffy Yogurt Pancakes (kept XuwZzUhL…)
+  'lMc8NL9GhcJpAbkDB8ul', // Keto Nut Free Italian Lemon Cream Cake ("Test" steps; kept VFpDsxTJ…)
+  'qmLrbJ72J4dbwks8wWcC', // Sugar Free Keto Caramel Sauce (kept iSWg4qCx…)
+  'otUk3BMHlrrHKTpMN11G', // Spicy Shrimp Tacos with Slaw (kept lfVYflpX…)
+]);
+// Obvious developer test entries, duplicate copies and private MiMO copies are hidden from public lists (data is untouched).
 export function isPublic(r) {
   if (r.isMimo === true) return false;
+  if (DUPLICATE_IDS.has(r.id)) return false;
   const title = String(r.title || '').trim();
   if (!title) return false;
   if (/\btest\b/i.test(title)) return false;
