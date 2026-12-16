@@ -72,12 +72,24 @@ textarea { resize: vertical; min-height: 6rem; }
 .chip-sm { padding: .15rem .55rem; font-size: .78rem; background: var(--cream); border-color: transparent; cursor: inherit; }
 
 /* Hero + search */
-.hero { text-align: center; padding: 2.5rem 1rem 1.5rem; }
+.hero { text-align: center; padding: 1rem 0 1.5rem; }
+/* Homepage hero image: the banner the site used before April 2026, shown above the heading */
+.hero::before {
+  content: "";
+  display: block;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto 1.25rem;
+  aspect-ratio: 1408 / 768;
+  background: url("../../2026-03-31-14-58-01-crowdsourced-cooking-banner-v3.png") center / contain no-repeat;
+  border-radius: var(--radius);
+}
 .hero h1 { font-size: clamp(1.9rem, 5vw, 2.9rem); }
 .hero p { color: var(--muted); font-size: 1.1rem; max-width: 560px; margin: 0 auto 1.4rem; }
 .searchbar { display: flex; gap: .5rem; max-width: 620px; margin: 0 auto; }
 .searchbar input { border-radius: 999px; padding: .85rem 1.2rem; font-size: 1.05rem; }
 .hero-actions { margin-top: 1rem; display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
+@media (max-width: 560px) { .hero { padding-top: .5rem; } .hero::before { margin-bottom: .9rem; border-radius: 10px; } }
 
 /* Recipe cards */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.1rem; }
