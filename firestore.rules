@@ -62,8 +62,12 @@ service cloud.firestore {
 
     // Saved recipes: user_saves/{uid}_{recipeId}. Each cook can only read and change their own saves.
     match /user_saves/{saveId} {
-      allow read, delete: if signedIn() && resource.data.userId == request.auth.uid;
-      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      // The live recipe page checks a save with getDoc before it exists, so allow reads of a missing doc.
+      allow get: if signedIn() && (resource == null || resource.data.userId == request.auth.uid);
+      allow list: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create, update: if signedIn() && request.resource.data.userId == request.auth.uid
+        && (resource == null || resource.data.userId == request.auth.uid);
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
     }
 
     match /customTags/{id} {
