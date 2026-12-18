@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <base href="/">
+  <link rel="stylesheet" href="assets/css/site.css">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Diets Guide - CrowdSourced Cooking</title>
   <style>
@@ -53,23 +55,8 @@
     }
   </style>
 </head>
-<body>
-  <header>
-            <nav>
-      <a href="index.html"><img src="2026-03-31-14-48-30-crowdsourced-cooking-logo.png" alt="CrowdSourced Cooking" style="height:60px; vertical-align:middle;"></a>
-      <ul class="nav-links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="categories.html">Recipes</a></li>
-        <li><a href="submit-recipe.html">Submit Recipe</a></li>
-        <li><a href="keto.html">Diets</a></li>
-        <li><a href="privacy.html">Privacy</a></li>
-        <li><a href="blog.html">Blog</a></li>
-        <li><a href="my-cookbook.html">My Cookbook</a></li>
-        <li><a href="login.html" id="auth-link">Login</a></li>
-      </ul>
-    </nav>
-  </header>
+<body data-page="diets">
+  <div id="site-header"></div>
   
   <main>
     <div class="page-title">
@@ -97,7 +84,7 @@
     </div>
     
     <!-- KETO SECTION -->
-    <div id="keto" class="diet-section">
+    <div id="keto" class="diet-section active">
       <div class="section-card">
         <h2>🥑 What is Keto?</h2>
         <p>The ketogenic diet is a low-carb, high-fat eating plan that puts your body into a metabolic state called ketosis. When this happens, your body becomes incredibly efficient at burning fat for energy instead of carbohydrates.</p>
@@ -339,9 +326,7 @@
     </div>
   </main>
   
-  <footer>
-    <p>© 2026 CrowdSourced Cooking — Made by cooks, for cooks</p>
-  </footer>
+  <div id="site-footer"></div>
   
   <script>
     function toggleDiet(dietId) {
@@ -362,53 +347,6 @@
   </script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3902398240024866"
      crossorigin="anonymous"></script>
-  <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js';
-    import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js';
-    
-    const firebaseConfig = {
-      apiKey: "AIzaSyA55nT8wJ4wr4YgwqezR9joLoAxk2p3f6U",
-      authDomain: "crowdsourcedcooking.firebaseapp.com",
-      projectId: "crowdsourcedcooking",
-      storageBucket: "crowdsourcedcooking.firebasestorage.app",
-      messagingSenderId: "1025589287082",
-      appId: "1:1025589287082:web:15569e323aa2781ab858d3"
-    };
-    
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    
-    onAuthStateChanged(auth, user => {
-      const authLink = document.getElementById('auth-link');
-      if (user) {
-        authLink.href = 'logout.html';
-        authLink.textContent = 'Log Off';
-      } else {
-        authLink.href = 'login.html';
-        authLink.textContent = 'Login';
-      }
-    });
-
-    // Set active nav link based on current page
-    let currentPage = window.location.pathname.split('/').pop() || 'index.html';
-    // Handle Firebase hosting which removes .html extension
-    if (currentPage.endsWith('.html')) {
-      currentPage = currentPage;
-    } else {
-      // Try both with and without .html
-      currentPage = currentPage.replace('.html', '');
-    }
-    document.querySelectorAll('.nav-links a').forEach(link => {
-      const href = link.getAttribute('href').replace('.html', '');
-      if (href === currentPage || (currentPage === '' && href === 'index')) {
-        link.classList.add('active');
-      }
-    });
-  </script>
-<script>
-var page = window.location.pathname.split("/").pop().replace(".html","") || "index";
-document.querySelectorAll(".nav-links a").forEach(function(a) {
-  if(a.getAttribute("href").replace(".html","") === page) a.classList.add("active");
-});
-</script></body>
+    <script type="module" src="assets/js/layout.js"></script>
+</body>
 </html>

@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <base href="/">
+  <link rel="stylesheet" href="assets/css/site.css">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Keto Macro Calculator - CrowdSourced Cooking</title>
   <meta name="description" content="Calculate your daily keto macros - calories, protein, fat, and net carbs tailored to your body and activity level.">
@@ -149,21 +151,10 @@
     }
   </style>
   <!-- AdSense -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-YOUR_PUB_ID" crossorigin="anonymous"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3902398240024866" crossorigin="anonymous"></script>
 </head>
-<body>
-  <header>
-    <nav>
-      <a href="index.html" class="nav-brand">🥄 CrowdSourced Cooking</a>
-      <ul class="nav-links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="keto.html">Keto Recipes</a></li>
-        <li><a href="keto-calculator.html" class="active">Calculator</a></li>
-        <li><a href="carb-guide.html">Carb Guide</a></li>
-        <li><a href="about.html">About</a></li>
-      </ul>
-    </nav>
-  </header>
+<body data-page="diets">
+  <div id="site-header"></div>
 
   <main>
     <h1>🥑 Keto Macro Calculator</h1>
@@ -281,12 +272,8 @@
   </main>
 
   <!-- Ad slot -->
-  <ins class="adsbygoogle" style="display:block; text-align:center; margin: 2rem 0;" data-ad-client="ca-pub-YOUR_PUB_ID" data-ad-slot="YOUR_AD_SLOT" data-ad-format="auto" data-full-width-responsive="true"></ins>
-  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
 
-  <footer>
-    <p>🥄 CrowdSourced Cooking - Recipes by the community, for the community</p>
-  </footer>
+  <div id="site-footer"></div>
 
   <script>
     function calculateMacros() {
@@ -343,5 +330,6 @@
       document.getElementById('results').classList.add('show');
     }
   </script>
+  <script type="module" src="assets/js/layout.js"></script>
 </body>
 </html>

@@ -4,3 +4,9 @@ functions/node_modules/
 
 # Firebase config - keep out of git to prevent accidental exposure
 firebase-config.js
+# Firebase CLI deploy cache
+.firebase/
+.env
+*.local
+service-account*.json
+*-firebase-adminsdk-*.json

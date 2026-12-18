@@ -1,9 +1,81 @@
 rules_version = '2';
+// Proposed rules for the site code on the homer-fixes branch.
+// NOT deployed. Review, then publish with: firebase deploy --only firestore:rules
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
+    function signedIn() { return request.auth != null; }
+    function isOwner(data) {
+      return signedIn() && (data.get('authorId', null) == request.auth.uid || data.get('userId', null) == request.auth.uid);
+    }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    match /recipes/{id} {
       allow read: if true;
-      allow write: if request.auth != null;
+      // New recipes start with zero legacy vote counters.
+      allow create: if signedIn() && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.get('upvotes', 0) == 0
+        && request.resource.data.get('downvotes', 0) == 0;
+      // Owners can edit their recipe but not its vote counters or owner fields;
+      // any signed-in cook may only change the savedBy list (older save format).
+      // Nobody can change upvotes/downvotes from the site, so counts can't be faked.
+      allow update: if (isOwner(resource.data) && !changed().hasAny(['upvotes', 'downvotes', 'authorId', 'userId']))
+        || (signedIn() && changed().hasOnly(['savedBy']));
+      allow delete: if isOwner(resource.data);
+
+      // Thumbs up / down: one doc per cook, keyed by their uid, value 1 or -1.
+      // The page counts these with an aggregate query and adds the old upvotes/downvotes counters.
+      match /votes/{uid} {
+        allow read: if true;
+        allow create, update: if signedIn() && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['value', 'updatedAt'])
+          && request.resource.data.value in [1, -1]
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if signedIn() && uid == request.auth.uid;
+      }
+
+      // Comments: anyone can read; signed-in cooks post as themselves and can delete their own.
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if signedIn()
+          && exists(/databases/$(database)/documents/recipes/$(id))
+          && request.resource.data.keys().hasOnly(['content', 'authorId', 'authorName', 'createdAt'])
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.content is string
+          && request.resource.data.content.size() > 0
+          && request.resource.data.content.size() <= 1000
+          && request.resource.data.authorName is string
+          && request.resource.data.authorName.size() <= 60
+          && request.resource.data.createdAt == request.time;
+        allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
+      }
+    }
+
+    match /blogPosts/{id} {
+      allow read: if true;   // the live rules currently block this, which is why the blog page fails
+      allow create: if signedIn() && request.resource.data.authorId == request.auth.uid;
+      allow update, delete: if isOwner(resource.data);
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if signedIn();
+      }
+    }
+
+    // Saved recipes: user_saves/{uid}_{recipeId}. Each cook can only read and change their own saves.
+    match /user_saves/{saveId} {
+      // The live recipe page checks a save with getDoc before it exists, so allow reads of a missing doc.
+      allow get: if signedIn() && (resource == null || resource.data.userId == request.auth.uid);
+      allow list: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create, update: if signedIn() && request.resource.data.userId == request.auth.uid
+        && (resource == null || resource.data.userId == request.auth.uid);
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    match /customTags/{id} {
+      allow read: if true;   // written only by Cloud Functions (admin access)
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

@@ -2,379 +2,71 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <meta name="description" content="CrowdSourced Cooking - Community recipe platform where cooks share, vote, and improve recipes together. Find keto, carnivore, low-carb & more.">
-  <meta name="theme-color" content="#e76f51">
-  <meta property="og:title" content="CrowdSourced Cooking">
-  <meta property="og:description" content="Recipes by cooks, for cooks. Join our community to share, vote, and improve recipes together.">
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CrowdSourced Cooking - Cook Together, Eat Better</title>
-  <style>
-    /* NO HORIZONTAL SCROLL */
-    html, body { overflow-x: hidden; max-width: 100vw; margin: 0; padding: 0; }
-    *, *::before, *::after { box-sizing: border-box; max-width: 100%; }
-    img { max-width: 100%; height: auto; }
-
-    :root {
-      --primary: #E76F51;
-      --primary-dark: #C54B30;
-      --secondary: #2A9D8F;
-      --dark: #264653;
-      --cream: #FEF7F4;
-      --text: #333;
-      --text-light: #666;
-      --shadow: 0 4px 20px rgba(0,0,0,0.08);
-      --radius: 12px;
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--cream); color: var(--text); line-height: 1.6; }
-
-    /* HEADER */
-    header {
-      background: white;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .header-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0.75rem 1rem;
-    }
-
-    header a img { height: 50px; width: auto; flex-shrink: 0; }
-
-    /* NAV */
-    .nav { display: flex; gap: 0.25rem; align-items: center; }
-
-    .nav a {
-      color: var(--text);
-      text-decoration: none;
-      font-weight: 500;
-      font-size: 0.95rem;
-      padding: 0.5rem 0.75rem;
-      border-radius: 8px;
-      transition: color 0.2s, background 0.2s;
-    }
-
-    .nav a:hover { color: var(--primary); background: #fafafa; }
-    .nav a.active { color: var(--primary); }
-
-    /* DROPDOWN */
-    .dropdown { position: relative; }
-
-    .dropdown-content {
-      display: none;
-      position: absolute;
-      top: 100%;
-      left: 0;
-      background: white;
-      min-width: 160px;
-      border-radius: 8px;
-      box-shadow: var(--shadow);
-      padding: 0.5rem 0;
-      z-index: 101;
-    }
-
-    .dropdown:hover .dropdown-content { display: block; }
-
-    .dropdown-content a {
-      display: block;
-      padding: 0.6rem 1rem;
-      border-radius: 0;
-    }
-
-    .dropdown-content a:hover { background: #fafafa; }
-
-    /* MOBILE TOGGLE */
-    .mobile-toggle {
-      display: none;
-      background: none;
-      border: none;
-      font-size: 1.5rem;
-      cursor: pointer;
-      padding: 0.5rem;
-    }
-
-    /* MOBILE MENU */
-    .mobile-menu {
-      display: none;
-      background: white;
-      padding: 1rem;
-      border-top: 1px solid #eee;
-    }
-
-    .mobile-menu.open { display: block; }
-
-    .mobile-menu a {
-      display: block;
-      color: var(--text);
-      text-decoration: none;
-      font-weight: 500;
-      padding: 0.75rem 0;
-      border-bottom: 1px solid #f0f0f0;
-    }
-
-    .mobile-menu a:hover { color: var(--primary); }
-
-    .mobile-section { margin-bottom: 1rem; }
-    .mobile-section-title { font-size: 0.8rem; color: var(--text-light); text-transform: uppercase; margin-bottom: 0.5rem; }
-
-    /* HERO */
-    .hero {
-      background: linear-gradient(135deg, var(--dark) 0%, var(--secondary) 100%);
-      color: white;
-      padding: 4rem 1rem;
-      text-align: center;
-    }
-
-    .hero h1 { font-size: 2.2rem; margin-bottom: 1rem; }
-    .hero p { font-size: 1.1rem; opacity: 0.95; max-width: 600px; margin: 0 auto 2rem; }
-
-    .btn {
-      display: inline-block;
-      background: var(--primary);
-      color: white;
-      padding: 0.85rem 2rem;
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: 600;
-      transition: transform 0.2s, background 0.2s;
-    }
-
-    .btn:hover { transform: translateY(-2px); background: var(--primary-dark); color: white; }
-
-    /* MAIN */
-    main { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
-
-    .section { margin-bottom: 3rem; }
-    .section-title { color: var(--dark); font-size: 1.4rem; margin-bottom: 1.5rem; }
-
-    /* RECIPE GRID */
-    .recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
-
-    .recipe-card {
-      background: white;
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      transition: transform 0.2s;
-      text-decoration: none;
-      color: inherit;
-      display: block;
-    }
-
-    .recipe-card:hover { transform: translateY(-4px); }
-    .recipe-emoji { font-size: 3rem; text-align: center; padding: 1.5rem 1rem 0.5rem; }
-    .recipe-content { padding: 1rem; }
-    .recipe-title { font-weight: 600; color: var(--dark); margin-bottom: 0.5rem; font-size: 1.1rem; }
-    .recipe-desc { color: var(--text-light); font-size: 0.9rem; margin-bottom: 0.75rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .recipe-meta { display: flex; gap: 1rem; color: #888; font-size: 0.85rem; }
-
-    /* FEATURES */
-    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
-
-    .feature-card {
-      background: white;
-      border-radius: var(--radius);
-      padding: 1.5rem;
-      text-align: center;
-      box-shadow: var(--shadow);
-      text-decoration: none;
-      color: inherit;
-      transition: transform 0.2s;
-    }
-
-    .feature-card:hover { transform: translateY(-4px); }
-    .feature-icon { font-size: 2rem; margin-bottom: 0.75rem; }
-    .feature-card h3 { color: var(--dark); margin-bottom: 0.5rem; font-size: 1rem; }
-    .feature-card p { color: var(--text-light); font-size: 0.9rem; }
-
-    .loading { text-align: center; padding: 3rem; color: var(--text-light); }
-
-    /* FOOTER */
-    footer { background: var(--dark); color: white; padding: 3rem 1rem; text-align: center; margin-top: 4rem; }
-    footer a { color: white; opacity: 0.8; }
-    footer a:hover { opacity: 1; }
-
-    /* MOBILE */
-    @media (max-width: 768px) {
-      .nav { display: none; }
-      .mobile-toggle { display: block; }
-      .hero h1 { font-size: 1.6rem; }
-      .recipe-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
-      .features-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
-      main { padding: 1.5rem 1rem; }
-    }
-
-    @media (max-width: 480px) {
-      .header-inner { padding: 0.5rem 1rem; }
-      header a img { height: 40px; }
-      .recipe-grid { grid-template-columns: 1fr; }
-      .features-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+  <meta name="description" content="CrowdSourced Cooking: real recipes from real home cooks. Share, save and improve recipes together.">
+  <meta name="theme-color" content="#E76F51">
+  <meta property="og:title" content="CrowdSourced Cooking - Real recipes from real home cooks">
+  <meta property="og:site_name" content="CrowdSourced Cooking">
+  <link rel="icon" href="2026-03-31-14-48-30-crowdsourced-cooking-logo.png">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3902398240024866" crossorigin="anonymous"></script>
 </head>
-<body>
-  <header>
-    <div class="header-inner">
-      <a href="index.html"><img src="2026-03-31-14-48-30-crowdsourced-cooking-logo.png" alt="CrowdSourced Cooking"></a>
-      <nav class="nav">
-        <a href="index.html" class="active">Home</a>
-        <div class="dropdown">
-          <a href="categories.html">Recipes ▾</a>
-          <div class="dropdown-content">
-            <a href="category.html?cat=keto">🥑 Keto</a>
-            <a href="category.html?cat=carnivore">🥩 Carnivore</a>
-            <a href="category.html?cat=low-carb">🥗 Low Carb</a>
-            <a href="categories.html">All Recipes</a>
-          </div>
-        </div>
-        <a href="submit-recipe.html">Submit</a>
-        <div class="dropdown">
-          <a href="about.html">About ▾</a>
-          <div class="dropdown-content">
-            <a href="about.html">About Us</a>
-            <a href="privacy.html">Privacy</a>
-          </div>
-        </div>
-        <a href="login.html">Login</a>
-      </nav>
-      <button class="mobile-toggle" onclick="document.querySelector('.mobile-menu').classList.toggle('open')">☰</button>
-    </div>
-    <nav class="mobile-menu">
-      <div class="mobile-section">
-        <div class="mobile-section-title">Menu</div>
-        <a href="index.html">Home</a>
-        <a href="categories.html">All Recipes</a>
-        <a href="submit-recipe.html">Submit Recipe</a>
-        <a href="about.html">About</a>
-        <a href="login.html">Login</a>
-      </div>
-      <div class="mobile-section">
-        <div class="mobile-section-title">Diets</div>
-        <a href="category.html?cat=keto">🥑 Keto</a>
-        <a href="category.html?cat=carnivore">🥩 Carnivore</a>
-        <a href="category.html?cat=low-carb">🥗 Low Carb</a>
-      </div>
-      <div class="mobile-section">
-        <div class="mobile-section-title">Info</div>
-        <a href="privacy.html">Privacy</a>
-      </div>
-    </nav>
-  </header>
-
-  <section class="hero">
-    <h1>Cook Together, Eat Better</h1>
-    <p>Join our community of home cooks sharing recipes, tips, and kitchen secrets. From comfort food to healthy keto meals — everyone's welcome.</p>
-    <a href="categories.html" class="btn">Browse Recipes</a>
-  </section>
-
+<body data-page="home">
+  <div id="site-header"></div>
   <main>
-    <section class="section">
-      <h2 class="section-title">🍽️ Latest Recipes</h2>
-      <div class="recipe-grid" id="recipe-grid">
-        <div class="loading">Loading recipes...</div>
+    <section class="hero">
+      <h1>Cook Together, Eat Better</h1>
+      <p>Join our community of home cooks sharing recipes, tips, and kitchen secrets. From comfort food to healthy keto meals, everyone's welcome.</p>
+      <form class="searchbar" action="categories.html" role="search">
+        <input type="search" name="q" placeholder="Search recipes or ingredients, e.g. chicken" aria-label="Search recipes">
+        <button class="btn" type="submit">Search</button>
+      </form>
+      <div class="hero-actions">
+        <a class="btn" href="submit-recipe.html">📤 Upload a recipe</a>
+        <a class="btn btn-secondary" href="my-cookbook.html">📖 My Cookbook</a>
+        <a class="btn btn-secondary" href="categories.html">Browse all recipes</a>
       </div>
     </section>
-
-    <section class="section">
-      <h2 class="section-title">Why Join Us?</h2>
-      <div class="features-grid">
-        <a href="submit-recipe.html" class="feature-card">
-          <div class="feature-icon">📝</div>
-          <h3>Share Your Recipes</h3>
-          <p>Submit your family favorites.</p>
-        </a>
-        <a href="categories.html" class="feature-card">
-          <div class="feature-icon">🔀</div>
-          <h3>Make It My Own</h3>
-          <p>Tweak recipes to your taste.</p>
-        </a>
-        <a href="categories.html" class="feature-card">
-          <div class="feature-icon">👍</div>
-          <h3>Vote & Improve</h3>
-          <p>Upvote what you love.</p>
-        </a>
-        <a href="login.html" class="feature-card">
-          <div class="feature-icon">💬</div>
-          <h3>Join the Community</h3>
-          <p>Connect with fellow cooks.</p>
-        </a>
-      </div>
-    </section>
+    <div class="chips" id="popular-tags" style="justify-content:center"></div>
+    <div class="section-head"><h2>Latest recipes</h2><a href="categories.html">See all →</a></div>
+    <div class="grid" id="latest"><p class="skeleton">Loading recipes…</p></div>
+    <div class="section-head"><h2>How it works</h2></div>
+    <div class="grid pillars">
+      <div class="panel"><h3>📤 1. Upload your recipes</h3><p class="muted">Share your family favorites. Paste a recipe or type it in, and it's saved to your cookbook.</p><a href="submit-recipe.html">Upload a recipe →</a></div>
+      <div class="panel"><h3>📖 2. Keep your cookbook</h3><p class="muted">My Cookbook holds the recipes you uploaded, the ones you saved for later, and your own versions, all in one place.</p><a href="my-cookbook.html">Open My Cookbook →</a></div>
+      <div class="panel"><h3>🔀 3. MiMO: Make It My Own</h3><p class="muted">Found a recipe you like? Tap MiMO to get your own copy, change anything you want, and save it to your cookbook with credit to the original.</p><a href="categories.html">Find a recipe to MiMO →</a></div>
+    </div>
+    <div class="section-head"><h2>Why join us?</h2></div>
+    <div class="grid">
+      <div class="panel"><h3>📝 Share Your Recipes</h3><p class="muted">Submit your family favorites.</p></div>
+      <div class="panel"><h3>🔀 Make It My Own</h3><p class="muted">Tweak recipes to your taste.</p></div>
+      <div class="panel"><h3>👍 Vote &amp; Improve</h3><p class="muted">Upvote what you love.</p></div>
+      <div class="panel"><h3>💬 Join the Community</h3><p class="muted">Connect with fellow cooks.</p></div>
+    </div>
   </main>
-
-  <footer>
-    <p>© 2026 CrowdSourced Cooking — <a href="privacy.html">Privacy</a></p>
-  </footer>
-
+  <div id="site-footer"></div>
+  <script type="module" src="assets/js/layout.js"></script>
   <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js';
-    import { getFirestore, collection, query, orderBy, limit, getDocs } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyA55nT8wJ4wr4YgwqezR9joLoAxk2p3f6U",
-      authDomain: "crowdsourcedcooking.firebaseapp.com",
-      projectId: "crowdsourcedcooking",
-      storageBucket: "crowdsourcedcooking.firebasestorage.app",
-      messagingSenderId: "1025589287082",
-      appId: "1:1025589287082:web:15569e323aa2781ab858d3"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    const emojiMap = {
-      'beef': '🥩', 'chicken': '🍗', 'pork': '🐷', 'fish': '🐟',
-      'keto': '🥑', 'carnivore': '🥩', 'main-dishes': '🍝',
-      'side-dishes': '🥗', 'breakfasts': '🍳', 'desserts': '🍰',
-      'breads': '🍞', 'drinks': '🥤', 'salads': '🥗', 'low-carb': '🥑'
-    };
-
-    function getEmoji(tags) {
-      for (const tag of tags || []) {
-        if (emojiMap[tag.toLowerCase()]) return emojiMap[tag.toLowerCase()];
-      }
-      return '🍽️';
+    import { db, collection, getDocs } from './assets/js/firebase.js';
+    import { recipeCard, isPublic, createdMs, recipeTags, esc } from './assets/js/utils.js';
+    const latest = document.getElementById('latest');
+    try {
+      const snap = await getDocs(collection(db, 'recipes'));
+      const recipes = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(isPublic);
+      recipes.sort((a, b) => createdMs(b) - createdMs(a));
+      const seen = new Set();
+      const fresh = recipes.filter(r => { const k = String(r.title).toLowerCase().trim(); if (seen.has(k)) return false; seen.add(k); return true; });
+      latest.innerHTML = fresh.slice(0, 8).map(recipeCard).join('') || '<p class="muted">No recipes yet. Be the first to add one!</p>';
+      const counts = new Map();
+      recipes.forEach(r => recipeTags(r).forEach(t => counts.set(t.key, { label: t.label, n: (counts.get(t.key)?.n || 0) + 1 })));
+      document.getElementById('popular-tags').innerHTML = [...counts].sort((a, b) => b[1].n - a[1].n).slice(0, 8)
+        .map(([k, v]) => '<a class="chip" href="categories.html?tag=' + encodeURIComponent(k) + '">' + esc(v.label) + '</a>').join('');
+    } catch (e) {
+      console.error(e);
+      latest.innerHTML = '<p class="notice error">Recipes could not be loaded right now. Please refresh the page.</p>';
     }
-
-    async function loadRecipes() {
-      const grid = document.getElementById('recipe-grid');
-      try {
-        const q = query(collection(db, 'recipes'), orderBy('createdAt', 'desc'), limit(8));
-        const snapshot = await getDocs(q);
-        if (snapshot.empty) {
-          grid.innerHTML = '<div class="loading">No recipes yet. <a href="submit-recipe.html">Be first!</a></div>';
-          return;
-        }
-        let html = '';
-        let count = 0;
-        snapshot.forEach(doc => {
-          if (count >= 8) return;
-          const r = doc.data();
-          if (r.isMimo) return;
-          count++;
-          html += `<a href="recipe.html?id=${doc.id}" class="recipe-card"><div class="recipe-emoji">${getEmoji(r.tags)}</div><div class="recipe-content"><h3 class="recipe-title">${r.title || 'Untitled'}</h3><p class="recipe-desc">${r.description || ''}</p><div class="recipe-meta"><span>⏱️ ${r.time || 'N/A'}</span><span>👍 ${r.upvotes || 0}</span></div></div></a>`;
-        });
-        grid.innerHTML = html || '<div class="loading">No recipes yet. <a href="submit-recipe.html">Be first!</a></div>';
-      } catch (e) {
-        console.error(e);
-        document.getElementById('recipe-grid').innerHTML = '<div class="loading">Error loading recipes.</div>';
-      }
-    }
-    loadRecipes();
-
-    // Set active nav
-    const page = location.pathname.split('/').pop() || 'index.html';
-    document.querySelectorAll('.nav a').forEach(a => {
-      if (a.getAttribute('href') === page) a.classList.add('active');
-    });
   </script>
 </body>
 </html>

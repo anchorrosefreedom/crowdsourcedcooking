@@ -1,28 +1,8 @@
 #!/bin/bash
-# Test 2: Recipe page loads without errors
-
+# Test 2: Recipe page loads and uses the shared assets
+SITE="${SITE:-https://crowdsourcedcooking.web.app}"
 echo "Testing recipe page..."
-HTML=$(curl -s "https://crowdsourcedcooking.web.app/recipe.html?id=test")
-
-if echo "$HTML" | grep -q "Recipe - CrowdSourced Cooking"; then
-    echo "✓ Recipe page title found"
-else
-    echo "✗ Recipe page title missing"
-    exit 1
-fi
-
-if echo "$HTML" | grep -q "</body>"; then
-    echo "✓ Recipe page ends properly"
-else
-    echo "✗ Recipe page missing closing body tag"
-    exit 1
-fi
-
-# Check nav bullets
-if echo "$HTML" | grep -q "list-style: none"; then
-    echo "✓ Nav bullet fix in place"
-else
-    echo "✗ Nav bullet fix missing"
-fi
-
-echo "✓ Recipe page tests passed"
+HTML=$(curl -s "$SITE/recipe.html?id=test")
+echo "$HTML" | grep -q "Recipe - CrowdSourced Cooking" && echo "✓ Recipe title found" || { echo "✗ Recipe title missing"; exit 1; }
+echo "$HTML" | grep -q "assets/js/firebase.js" && echo "✓ Uses shared Firebase config" || { echo "✗ Shared Firebase config missing"; exit 1; }
+echo "$HTML" | grep -q "</body>" && echo "✓ Recipe page ends properly" || { echo "✗ Recipe page truncated"; exit 1; }

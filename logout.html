@@ -1,50 +1,31 @@
-<header>
-        <nav>
-      <a href="index.html"><img src="2026-03-31-14-48-30-crowdsourced-cooking-logo.png" alt="CrowdSourced Cooking" style="height:60px; vertical-align:middle;"></a>
-      <ul class="nav-links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="categories.html">Recipes</a></li>
-        <li><a href="submit-recipe.html">Submit Recipe</a></li>
-        <li><a href="keto.html">Diets</a></li>
-        <li><a href="privacy.html">Privacy</a></li>
-        <li><a href="blog.html">Blog</a></li>
-        <li><a href="login.html" id="auth-link">Login</a></li>
-      </ul>
-    </nav>
-  </header><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Logging out...</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logged out - CrowdSourced Cooking</title>
+  <meta name="description" content="CrowdSourced Cooking: real recipes from real home cooks. Share, save and improve recipes together.">
+  <meta name="theme-color" content="#E76F51">
+  <meta property="og:title" content="Logged out - CrowdSourced Cooking">
+  <meta property="og:site_name" content="CrowdSourced Cooking">
+  <link rel="icon" href="2026-03-31-14-48-30-crowdsourced-cooking-logo.png">
+  <link rel="stylesheet" href="assets/css/site.css">
 </head>
-<body>
-  <p>Logging out...</p>
+<body data-page="logout">
+  <div id="site-header"></div>
+  <main>
+    <div class="auth-box panel center">
+      <h1 id="msg">Logging you out…</h1>
+      <p><a class="btn" href="index.html">Back to recipes</a></p>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script type="module" src="assets/js/layout.js"></script>
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-    import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-
-    const app = initializeApp({
-      apiKey: "AIzaSyA55nT8wJ4wr4YgwqezR9joLoAxk2p3f6U",
-      authDomain: "crowdsourcedcooking.firebaseapp.com",
-      projectId: "crowdsourcedcooking"
-    });
-    const auth = getAuth(app);
-    
-    // Clear localStorage session if it exists
-    localStorage.removeItem('firebase-session');
-    
-    signOut(auth).then(() => {
-      window.location.href = 'index.html';
-    }).catch(() => {
-      window.location.href = 'index.html';
-    });
+    import { auth, signOut } from './assets/js/firebase.js';
+    try { await signOut(auth); document.getElementById('msg').textContent = 'You\'re logged out. See you soon!'; }
+    catch (e) { console.error(e); document.getElementById('msg').textContent = 'Could not log out. Please try again.'; }
   </script>
-<script>function toggleNav(){document.getElementById("nav-list").classList.toggle("show");}</script><script>
-    var page = window.location.pathname.split("/").pop().replace(".html","") || "index";
-    document.querySelectorAll(".nav-links a").forEach(function(a) {
-      var href = a.getAttribute("href").replace(".html","").replace("?redirect="+page,"");
-      if(href === page) a.classList.add("active");
-    });
-    </script></body>
+</body>
 </html>

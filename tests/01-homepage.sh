@@ -2,7 +2,7 @@
 # Test 1: Homepage loads without errors
 
 echo "Testing homepage..."
-HTML=$(curl -s "https://crowdsourcedcooking.web.app/index.html")
+HTML=$(curl -s "${SITE:-https://crowdsourcedcooking.web.app}/index.html")
 
 if echo "$HTML" | grep -q "CrowdSourced Cooking"; then
     echo "✓ Homepage title found"
