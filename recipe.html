@@ -48,14 +48,6 @@
     }
 
     let r;
-    if (!id) fail('No recipe selected');
-    else {
-      try {
-        const snap = await getDoc(doc(db, 'recipes', id));
-        if (!snap.exists()) fail('Recipe not found');
-        else { r = { id, ...snap.data() }; render(); }
-      } catch (e) { console.error(e); fail('This recipe could not be loaded'); }
-    }
 
     function render() {
       const ings = toList(r.ingredients), steps = toList(r.instructions, { steps: true });
@@ -194,46 +186,61 @@
     // recipes/{id}/comments/{auto} = { content, authorId, authorName, createdAt } (same shape as blog comments).
     const MAX_COMMENT = 1000;
     let commentUser = null;
+    function nameOf(u) { return String(u.displayName || (u.email || '').split('@')[0] || 'A home cook').slice(0, 60); }
     async function setupComments() {
-      commentUser = await authReady();
-      const box = document.getElementById('comment-form-box');
-      if (!commentUser) {
-        box.innerHTML = '<p class="notice comment-login">💬 <a href="' + esc(loginHref()) + '"><b>Log in to comment</b></a>. Anyone can read the comments below.</p>';
-      } else {
-        box.innerHTML = '<form id="comment-form" class="comment-form"><label for="comment-text">Add a comment <span class="hint">as ' + esc(nameOf(commentUser)) + '</span></label>' +
-          '<textarea id="comment-text" rows="3" maxlength="' + MAX_COMMENT + '" placeholder="Made it? Changed something? Share how it went."></textarea>' +
-          '<div class="comment-form-row"><span class="hint" id="comment-left">' + MAX_COMMENT + ' characters left</span><button class="btn" type="submit" id="comment-post">Post comment</button></div>' +
-          '<p class="muted hidden" id="comment-msg"></p></form>';
-        const ta = document.getElementById('comment-text'), left = document.getElementById('comment-left');
-        ta.addEventListener('input', () => { left.textContent = (MAX_COMMENT - ta.value.length) + ' characters left'; });
-        document.getElementById('comment-form').addEventListener('submit', async e => {
-          e.preventDefault();
-          const content = ta.value.trim(), m = document.getElementById('comment-msg'), btn = document.getElementById('comment-post');
-          const say = t => { m.textContent = t; m.classList.remove('hidden'); };
-          if (!content) return say('Write something first.');
-          if (content.length > MAX_COMMENT) return say('Please keep comments under ' + MAX_COMMENT + ' characters.');
-          btn.disabled = true;
-          try {
-            await addDoc(collection(db, 'recipes', r.id, 'comments'), { content, authorId: commentUser.uid, authorName: nameOf(commentUser), createdAt: serverTimestamp() });
-            ta.value = ''; left.textContent = MAX_COMMENT + ' characters left'; m.classList.add('hidden');
-            await loadComments();
-          } catch (err) { console.error(err); say('Sorry, your comment could not be posted right now.'); }
-          btn.disabled = false;
-        });
-      }
-      document.getElementById('comment-list').addEventListener('click', async e => {
+      const formBox = document.getElementById('comment-form-box');
+      const listEl = document.getElementById('comment-list');
+      listEl.addEventListener('click', async e => {
         const b = e.target.closest('[data-del]'); if (!b || !commentUser) return;
         if (!confirm('Delete your comment?')) return;
         try { await deleteDoc(doc(db, 'recipes', r.id, 'comments', b.dataset.del)); await loadComments(); }
         catch (err) { console.error(err); alert('Sorry, that comment could not be deleted.'); }
       });
-      loadComments();
+      try {
+        commentUser = await authReady();
+      } catch (e) {
+        console.warn('Auth check failed for comments', e);
+        commentUser = null;
+      }
+      // Always render the comment form or login prompt independently of loading existing comments.
+      try {
+        if (!commentUser) {
+          formBox.innerHTML = '<p class="notice comment-login">💬 <a href="' + esc(loginHref()) + '"><b>Log in to comment</b></a>. Anyone can read the comments below.</p>';
+        } else {
+          formBox.innerHTML = '<form id="comment-form" class="comment-form"><label for="comment-text">Add a comment <span class="hint">as ' + esc(nameOf(commentUser)) + '</span></label>' +
+            '<textarea id="comment-text" rows="3" maxlength="' + MAX_COMMENT + '" placeholder="Made it? Changed something? Share how it went."></textarea>' +
+            '<div class="comment-form-row"><span class="hint" id="comment-left">' + MAX_COMMENT + ' characters left</span><button class="btn" type="submit" id="comment-post">Post comment</button></div>' +
+            '<p class="muted hidden" id="comment-msg"></p></form>';
+          const ta = document.getElementById('comment-text'), left = document.getElementById('comment-left');
+          ta.addEventListener('input', () => { left.textContent = (MAX_COMMENT - ta.value.length) + ' characters left'; });
+          document.getElementById('comment-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const content = ta.value.trim(), m = document.getElementById('comment-msg'), btn = document.getElementById('comment-post');
+            const say = t => { m.textContent = t; m.classList.remove('hidden'); };
+            if (!content) return say('Write something first.');
+            if (content.length > MAX_COMMENT) return say('Please keep comments under ' + MAX_COMMENT + ' characters.');
+            btn.disabled = true;
+            try {
+              await addDoc(collection(db, 'recipes', r.id, 'comments'), { content, authorId: commentUser.uid, authorName: nameOf(commentUser), createdAt: serverTimestamp() });
+              ta.value = ''; left.textContent = MAX_COMMENT + ' characters left'; m.classList.add('hidden');
+              await loadComments();
+            } catch (err) { console.error(err); say('Sorry, your comment could not be posted right now.'); }
+            btn.disabled = false;
+          });
+        }
+      } catch (e) {
+        console.error('Could not render comment form', e);
+      }
+      await loadComments();
     }
-    function nameOf(u) { return String(u.displayName || (u.email || '').split('@')[0] || 'A home cook').slice(0, 60); }
     async function loadComments() {
       const list = document.getElementById('comment-list'), count = document.getElementById('comment-count');
+      if (!list) return;
       try {
-        const snap = await getDocs(query(collection(db, 'recipes', r.id, 'comments'), orderBy('createdAt', 'desc'), limit(200)));
+        const snap = await Promise.race([
+          getDocs(query(collection(db, 'recipes', r.id, 'comments'), orderBy('createdAt', 'desc'), limit(200))),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 12000)),
+        ]);
         count.textContent = snap.size ? '(' + snap.size + ')' : '';
         list.innerHTML = snap.docs.map(d => {
           const c = d.data(), ms = c.createdAt?.toMillis ? c.createdAt.toMillis() : 0;
@@ -246,7 +253,7 @@
       } catch (e) {
         console.warn('Comments unavailable', e);
         count.textContent = '';
-        list.innerHTML = '<p class="muted">Comments are unavailable right now.</p>';
+        list.innerHTML = '<p class="muted">' + (e && e.message === 'timeout' ? 'Comments took too long to load. Refresh to try again.' : 'Comments are unavailable right now.') + '</p>';
       }
     }
 
@@ -294,6 +301,17 @@
         try { await updateDoc(doc(db, 'recipes', r.id), { isMimo: false }); location.reload(); }
         catch (e) { console.error(e); msg('Sorry, that did not work. Please try again.'); }
       };
+    }
+
+    // Load the recipe only after all module constants and functions are initialized
+    // (avoids Safari/WebKit TDZ errors when render() calls setupComments()).
+    if (!id) fail('No recipe selected');
+    else {
+      try {
+        const snap = await getDoc(doc(db, 'recipes', id));
+        if (!snap.exists()) fail('Recipe not found');
+        else { r = { id, ...snap.data() }; render(); }
+      } catch (e) { console.error(e); fail('This recipe could not be loaded'); }
     }
   </script>
 </body>
