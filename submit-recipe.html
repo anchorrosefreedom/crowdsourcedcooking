@@ -57,8 +57,8 @@
           <div><label for="prepTime">Prep (min)</label><input type="number" id="prepTime" min="0" max="2000" inputmode="numeric" placeholder="10"></div>
           <div><label for="cookTime">Cook (min)</label><input type="number" id="cookTime" min="0" max="2000" inputmode="numeric" placeholder="25"></div>
         </div>
-        <label for="category">Category</label>
-        <select id="category"><option value="">Choose a category (optional)…</option><option>Main Dishes</option><option>Meats</option><option>Side Dishes</option><option>Breakfasts</option><option>Appetizers &amp; Snacks</option><option>Soups &amp; Stews</option><option>Salads</option><option>Breads</option><option>Sauces &amp; Condiments</option><option>Spice Mix</option><option>Desserts</option><option>Drinks</option><option>Other</option></select>
+        <span class="label" id="categories-label" style="display:block;font-weight:600;color:var(--dark);margin:1rem 0 .3rem">Categories <span class="hint">(optional — pick as many as fit)</span></span>
+        <div class="chips" id="categories" role="group" aria-labelledby="categories-label"></div>
         <label for="tags">Tags <span class="hint">: comma separated, or tap a suggestion</span></label>
         <input type="text" id="tags" placeholder="Keto, Chicken, Dinner">
         <div class="chips" id="tag-suggest" style="margin-top:.5rem"></div>
@@ -102,6 +102,52 @@
     $('tab-paste').onclick = showPaste; $('back-to-paste').onclick = showPaste;
     $('tab-form').onclick = showForm; $('skip-btn').onclick = showForm;
 
+    // Category chips: tap to select or unselect as many as fit.
+    const CATEGORIES = ['Main Dishes', 'Meats', 'Side Dishes', 'Breakfasts', 'Appetizers & Snacks', 'Soups & Stews', 'Salads', 'Breads', 'Sauces & Condiments', 'Spice Mix', 'Desserts', 'Drinks', 'Other'];
+    // Order the chips were picked in, so categories[0] (saved as the single "category") stays stable.
+    let pickedOrder = [];
+    const catKey = c => String(c ?? '').trim().toLowerCase();
+    function addCategoryChip(name) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.dataset.cat = name;
+      b.setAttribute('aria-pressed', 'false'); b.textContent = name;
+      $('categories').appendChild(b);
+      return b;
+    }
+    const catChips = () => [...$('categories').querySelectorAll('button[data-cat]')];
+    function findChip(name) { return catChips().find(b => catKey(b.dataset.cat) === catKey(name)); }
+    function pressChip(b, on) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.classList.toggle('active', on); }
+    CATEGORIES.forEach(addCategoryChip);
+    $('categories').addEventListener('click', e => {
+      const b = e.target.closest('button[data-cat]'); if (!b) return;
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      pressChip(b, on);
+      pickedOrder = pickedOrder.filter(c => catKey(c) !== catKey(b.dataset.cat));
+      if (on) pickedOrder.push(b.dataset.cat);
+    });
+    // Categories stored on a recipe: the new "categories" array plus the older single "category", de-duplicated.
+    function recipeCategories(r) {
+      const list = [].concat(Array.isArray(r.categories) ? r.categories : [], typeof r.category === 'string' ? [r.category] : []);
+      const out = [];
+      for (const c of list) { const s = String(c ?? '').trim(); if (s && !out.some(x => catKey(x) === catKey(s))) out.push(s); }
+      return out;
+    }
+    function setCategories(list) {
+      catChips().forEach(b => pressChip(b, false));
+      pickedOrder = [];
+      for (const c of list) {
+        // A legacy category that isn't one of the standard chips gets its own chip, so nothing is lost.
+        const b = findChip(c) || addCategoryChip(c);
+        pressChip(b, true);
+        pickedOrder.push(b.dataset.cat);
+      }
+    }
+    function selectedCategories() {
+      const on = catChips().filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.cat);
+      const ordered = pickedOrder.filter(c => on.some(x => catKey(x) === catKey(c)));
+      return ordered.concat(on.filter(c => !ordered.some(x => catKey(x) === catKey(c))));
+    }
+
     const counts = () => {
       const i = toList($('ingredients').value).length, s = toList($('steps').value, { steps: true }).length;
       $('ing-count').textContent = i ? '(' + i + ')' : ''; $('step-count').textContent = s ? '(' + s + ')' : '';
@@ -120,9 +166,7 @@
       $('imageUrl').value = safeUrl(r.imageUrl) || (safeUrl(r.image).startsWith('http') ? r.image : '');
       $('sourceUrl').value = r.sourceUrl || r.recipeSourceLink || '';
       $('techniqueSourceLink').value = r.techniqueSourceLink || '';
-      const cat = r.category || '';
-      if (cat && ![...$('category').options].some(o => o.value === cat)) $('category').add(new Option(cat, cat));
-      $('category').value = cat;
+      setCategories(recipeCategories(r));
       counts();
     }
 
@@ -232,7 +276,8 @@
           imageUrl, sourceUrl: safeUrl($('sourceUrl').value) ? $('sourceUrl').value.trim() : '',
           recipeSourceLink: safeUrl($('sourceUrl').value) ? $('sourceUrl').value.trim() : '',
           techniqueSourceLink: safeUrl($('techniqueSourceLink').value) ? $('techniqueSourceLink').value.trim() : '',
-          category: $('category').value || '',
+          categories: selectedCategories(),
+          category: selectedCategories()[0] || '',
           updatedAt: serverTimestamp()
         };
         let id;

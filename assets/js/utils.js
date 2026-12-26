@@ -47,9 +47,9 @@ export function tagLabel(key) {
   const small = new Set(['and', 'or', 'of', 'with']);
   return key.split(' ').map((w, i) => (i && small.has(w)) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 }
-// All tags for a recipe: tags + category + ingredient tags, split on commas, normalised, de-duplicated.
+// All tags for a recipe: tags + category + categories + ingredient tags, split on commas, normalised, de-duplicated.
 export function recipeTags(r) {
-  const raw = [].concat(r.tags || [], r.category ? [r.category] : [], r.ingredientTags || []);
+  const raw = [].concat(r.tags || [], r.category ? [r.category] : [], Array.isArray(r.categories) ? r.categories : [], r.ingredientTags || []);
   const out = new Map();
   for (const t of raw) for (const part of String(t).split(/[,;/]/)) {
     const k = tagKey(part);
