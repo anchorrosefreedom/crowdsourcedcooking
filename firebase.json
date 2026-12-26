@@ -4,6 +4,7 @@
     "ignore": [
       "firebase.json",
       "firestore.rules",
+      "storage.rules",
       "functions/**",
       "node_modules/**",
       "tests/**",
@@ -45,6 +46,9 @@
         "destination": "/recipe.html"
       }
     ]
+  },
+  "storage": {
+    "rules": "storage.rules"
   },
   "firestore": {
     "rules": "firestore.rules"
