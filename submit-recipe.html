@@ -15,10 +15,13 @@
     .photo-preview { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: .75rem; }
     .photo-preview img { display: block; width: 180px; max-width: 100%; height: 135px; object-fit: cover; border-radius: 10px; border: 1.5px solid var(--line); background: #f7f3ee; }
     .photo-preview .btn { flex: 0 0 auto; }
+    .scan-preview { margin-top: .75rem; }
+    .scan-preview img { display: block; max-width: 240px; width: 100%; max-height: 220px; object-fit: contain; border-radius: 10px; border: 1.5px solid var(--line); background: #f7f3ee; }
     @media (max-width: 560px) {
       .photo-preview { flex-direction: column; align-items: stretch; }
       .photo-preview img { width: 100%; height: auto; max-height: 240px; object-fit: contain; }
       .photo-preview .btn { width: 100%; }
+      .scan-preview img { max-width: 100%; }
     }
   </style>
 </head>
@@ -42,14 +45,29 @@
         <p class="hint" id="import-status" aria-live="polite"></p>
       </section>
       <div class="mode-tabs" role="tablist">
-        <button class="chip active" id="tab-paste" role="tab">📋 Paste a recipe</button>
-        <button class="chip" id="tab-form" role="tab">✍️ Type it in</button>
+        <button class="chip active" id="tab-paste" role="tab" aria-selected="true">📋 Paste a recipe</button>
+        <button class="chip" id="tab-scan" role="tab" aria-selected="false">📷 Scan a recipe photo</button>
+        <button class="chip" id="tab-form" role="tab" aria-selected="false">✍️ Type it in</button>
       </div>
 
       <section id="paste-mode" class="panel">
         <label for="paste">Paste the whole recipe <span class="hint">: from a website, a note or an email. We'll split it into title, ingredients and steps, and you can fix anything before saving.</span></label>
         <textarea id="paste" rows="14" placeholder="Grandma's Pancakes&#10;Fluffy weekend pancakes.&#10;Serves 4&#10;&#10;Ingredients&#10;1 1/2 cups flour&#10;2 eggs&#10;1 cup milk&#10;&#10;Instructions&#10;1. Whisk everything together.&#10;2. Cook on a hot griddle until bubbles form, then flip."></textarea>
         <div class="form-actions"><button class="btn" id="split-btn">Split it for me →</button><button class="btn btn-ghost" id="skip-btn">Skip, I'll type it</button></div>
+      </section>
+
+      <section id="scan-mode" class="panel hidden">
+        <label for="scan-photo" style="margin-top:0">Scan a typed or handwritten recipe <span class="hint">: take a photo or pick one from your library. We'll read it into the form so you can proofread before saving.</span></label>
+        <input type="file" id="scan-photo" accept="image/*">
+        <div id="scan-preview-wrap" class="scan-preview hidden">
+          <img id="scan-preview" alt="Selected recipe page to scan">
+        </div>
+        <p class="notice hidden" id="scan-status" aria-live="polite" style="margin-top:.75rem"></p>
+        <div class="form-actions">
+          <button class="btn" type="button" id="scan-btn">Read recipe from photo →</button>
+          <button class="btn btn-ghost" type="button" id="scan-skip-btn">Skip, I'll type it</button>
+        </div>
+        <p class="hint" style="margin-top:.5rem">Your scanned page is only used to read the text — it isn't stored on our servers and won't be used as the recipe's display photo.</p>
       </section>
 
       <form id="recipe-form" class="panel hidden" novalidate>
@@ -97,9 +115,11 @@
     import { db, auth, authReady, storage, collection, addDoc, doc, getDoc, updateDoc, serverTimestamp, storageRef, uploadBytes, getDownloadURL } from './assets/js/firebase.js';
     import { esc, toList, parseRecipeText, cleanTagsForSave, recipeTags, authorOf, safeUrl, recipeMinutes } from './assets/js/utils.js';
 
+    const SCAN_ENDPOINT = 'https://us-central1-crowdsourcedcooking.cloudfunctions.net/scanRecipePhoto';
     const $ = id => document.getElementById(id);
     const params = new URLSearchParams(location.search);
     const mimoId = params.get('mimo'), editId = params.get('edit');
+    const isNewRecipe = !(mimoId || editId);
     const user = await authReady();
     $('checking').classList.add('hidden');
     if (!user) {
@@ -111,10 +131,27 @@
       $('editor').classList.remove('hidden');
     }
 
-    const showForm = () => { $('paste-mode').classList.add('hidden'); $('recipe-form').classList.remove('hidden'); $('tab-form').classList.add('active'); $('tab-paste').classList.remove('active'); };
-    const showPaste = () => { $('recipe-form').classList.add('hidden'); $('paste-mode').classList.remove('hidden'); $('tab-paste').classList.add('active'); $('tab-form').classList.remove('active'); };
+    if (!isNewRecipe) {
+      $('tab-scan').classList.add('hidden');
+      $('scan-mode').classList.add('hidden');
+    }
+
+    function setMode(mode) {
+      const modes = { paste: 'paste-mode', scan: 'scan-mode', form: 'recipe-form' };
+      const tabs = { paste: 'tab-paste', scan: 'tab-scan', form: 'tab-form' };
+      for (const k of Object.keys(modes)) {
+        const active = k === mode;
+        $(modes[k]).classList.toggle('hidden', !active);
+        $(tabs[k]).classList.toggle('active', active);
+        $(tabs[k]).setAttribute('aria-selected', active ? 'true' : 'false');
+      }
+    }
+    const showForm = () => setMode('form');
+    const showPaste = () => setMode('paste');
+    const showScan = () => { if (isNewRecipe) setMode('scan'); };
     $('tab-paste').onclick = showPaste; $('back-to-paste').onclick = showPaste;
-    $('tab-form').onclick = showForm; $('skip-btn').onclick = showForm;
+    $('tab-scan').onclick = showScan;
+    $('tab-form').onclick = showForm; $('skip-btn').onclick = showForm; $('scan-skip-btn').onclick = showForm;
 
     // Category chips: tap to select or unselect as many as fit.
     const CATEGORIES = ['Main Dishes', 'Meats', 'Side Dishes', 'Breakfasts', 'Appetizers & Snacks', 'Soups & Stews', 'Salads', 'Breads', 'Sauces & Condiments', 'Spice Mix', 'Desserts', 'Drinks', 'Other'];
@@ -271,6 +308,106 @@
       finally { $('import-btn').disabled = false; }
     };
 
+    // Scan a recipe photo (new recipes only).
+    let scanPreviewUrl = null;
+    let scanning = false;
+    function setScanStatus(msg, isError = false) {
+      const el = $('scan-status');
+      if (!msg) { el.classList.add('hidden'); el.textContent = ''; el.classList.remove('error'); return; }
+      el.textContent = msg;
+      el.classList.toggle('error', isError);
+      el.classList.remove('hidden');
+    }
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          const idx = dataUrl.indexOf(',');
+          resolve(idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl);
+        };
+        reader.onerror = () => reject(new Error('Could not read the resized photo.'));
+        reader.readAsDataURL(blob);
+      });
+    }
+    $('scan-photo').addEventListener('change', () => {
+      setScanStatus('');
+      if (scanPreviewUrl) { URL.revokeObjectURL(scanPreviewUrl); scanPreviewUrl = null; }
+      const file = $('scan-photo').files && $('scan-photo').files[0];
+      if (file) {
+        scanPreviewUrl = URL.createObjectURL(file);
+        $('scan-preview').src = scanPreviewUrl;
+        $('scan-preview-wrap').classList.remove('hidden');
+      } else {
+        $('scan-preview').removeAttribute('src');
+        $('scan-preview-wrap').classList.add('hidden');
+      }
+    });
+    $('scan-btn').onclick = async () => {
+      if (scanning || !user) return;
+      const file = $('scan-photo').files && $('scan-photo').files[0];
+      if (!file) { setScanStatus('Please choose or take a photo of a recipe first.', true); $('scan-photo').focus(); return; }
+      scanning = true;
+      $('scan-btn').disabled = true;
+      $('scan-photo').disabled = true;
+      $('scan-btn').textContent = 'Reading your recipe…';
+      setScanStatus('Reading your recipe… This usually takes a few seconds.');
+      try {
+        let blob;
+        try {
+          blob = await resize(file, 1600, 0.85);
+          if (blob.size > 2.5 * 1024 * 1024) blob = await resize(file, 1400, 0.72);
+        } catch (decErr) {
+          throw new Error('Could not read that photo format. Try taking a new photo or choosing a JPEG or PNG image.');
+        }
+        const imageBase64 = await blobToBase64(blob);
+        const token = await user.getIdToken();
+        const res = await fetch(SCAN_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ imageBase64, mimeType: 'image/jpeg' })
+        });
+        let data = {};
+        try { data = await res.json(); } catch {}
+        if (!res.ok) {
+          throw new Error(data.error || 'Could not scan that recipe right now. Please try again, or paste or type your recipe.');
+        }
+        if (!data.found || !data.recipe) {
+          setScanStatus(data.error || 'No recipe was found in that photo. Try a clearer, well-lit photo of the recipe.', true);
+          return;
+        }
+        const r = data.recipe;
+        // Never use the scanned page as the recipe's display photo.
+        fill({
+          title: r.title || '',
+          description: r.description || '',
+          ingredients: r.ingredients || [],
+          steps: r.steps || [],
+          servings: r.servings,
+          prepTime: r.prepTime,
+          cookTime: r.cookTime,
+          categories: r.categories || [],
+          imageUrl: '',
+          tagsText: $('tags').value
+        });
+        const ingN = (r.ingredients || []).length;
+        const stepN = (r.steps || []).length;
+        $('split-note').textContent = 'We scanned your recipe photo (' + ingN + ' ingredients, ' + stepN + ' steps). Please proofread carefully — especially amounts and handwriting — before saving. Nothing has been saved yet.';
+        $('split-note').classList.remove('hidden');
+        setScanStatus('');
+        showForm();
+        $('title').focus();
+      } catch (e) {
+        console.error(e);
+        setScanStatus(e && e.message && !/firebase/i.test(e.message) ? e.message : 'Could not scan that recipe right now. Please try again, or paste or type your recipe.', true);
+      } finally {
+        scanning = false;
+        $('scan-btn').disabled = false;
+        $('scan-photo').disabled = false;
+        $('scan-btn').textContent = 'Read recipe from photo →';
+      }
+    };
+
     let original = null;
     if (user && (mimoId || editId)) {
       try {
@@ -295,7 +432,7 @@
       } catch (e) { console.error(e); }
     }
 
-    // Shrink big phone photos before upload.
+    // Shrink big phone photos before upload or scan.
     function decodeError() {
       const e = new Error('Could not decode photo');
       e.decode = true;
@@ -310,7 +447,7 @@
         img.src = objectUrl;
       });
     }
-    async function resize(file) {
+    async function resize(file, maxDim = 1600, quality = 0.85) {
       let source, width, height, bitmap = null;
       try {
         bitmap = await createImageBitmap(file);
@@ -321,12 +458,12 @@
       }
       try {
         if (!width || !height) throw decodeError();
-        const scale = Math.min(1, 1600 / Math.max(width, height));
+        const scale = Math.min(1, maxDim / Math.max(width, height));
         const c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(width * scale));
         c.height = Math.max(1, Math.round(height * scale));
         c.getContext('2d').drawImage(source, 0, 0, c.width, c.height);
-        const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.85));
+        const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', quality));
         if (!blob) throw decodeError();
         return blob;
       } finally {
